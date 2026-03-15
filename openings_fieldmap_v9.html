@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Openings — Research Field Map</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0c0a;--surface:#161410;--surface2:#1e1b16;
+  --rule:#2a2720;--rule-lt:#353028;
+  --ink:#c4bdb4;--ink-dim:#6a6560;--ink-faint:#333028;
+}
+body.lv{
+  --bg:#060504;--surface:#0e0c0a;--surface2:#181410;
+  --rule:#302e28;--rule-lt:#403e36;
+  --ink:#f2ede6;--ink-dim:#a09890;--ink-faint:#504840;
+}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--ink);
+  font-family:'Courier New',Courier,monospace;overflow:hidden}
+#layout{display:flex;width:100vw;height:100vh}
+#canvas-wrap{flex:1;position:relative;overflow:hidden;min-width:0;background:#0d0c0a}
+#map{display:block;position:absolute;top:0;left:0;opacity:0;transition:opacity 0.25s ease;background:#0d0c0a}
+#header{position:absolute;top:0;left:0;right:0;padding:12px 16px 10px;
+  display:flex;align-items:center;gap:10px;pointer-events:none;
+  background:linear-gradient(to bottom,var(--bg) 60%,transparent);
+  z-index:10;border-bottom:1px solid var(--rule)}
+#header h1{font-family:Georgia,'Times New Roman',serif;font-size:14px;
+  font-weight:700;color:var(--ink);letter-spacing:.01em;pointer-events:none}
+#header .sub{font-size:9px;color:var(--ink-dim);letter-spacing:.08em;
+  text-transform:uppercase;pointer-events:none}
+#header-btns{margin-left:auto;display:flex;gap:6px;pointer-events:all}
+.hdr-btn{height:24px;padding:0 10px;border:1px solid var(--rule-lt);
+  background:var(--surface);color:var(--ink-dim);font-family:'Courier New',monospace;
+  font-size:9px;letter-spacing:.07em;text-transform:uppercase;
+  display:flex;align-items:center;gap:5px;cursor:pointer;border-radius:2px;
+  transition:all .12s;text-decoration:none;white-space:nowrap}
+.hdr-btn:hover{background:var(--surface2);color:var(--ink);border-color:var(--ink-dim)}
+#tooltip{position:absolute;pointer-events:none;display:none;
+  background:var(--surface2);border:1px solid var(--rule-lt);
+  padding:6px 10px;font-size:9px;letter-spacing:.05em;
+  color:var(--ink);border-radius:2px;z-index:20;max-width:200px;line-height:1.5}
+#zoom-ctrl{position:absolute;bottom:20px;left:20px;
+  display:flex;flex-direction:column;gap:4px;z-index:10}
+.z-btn{width:26px;height:26px;border:1px solid var(--rule-lt);
+  background:var(--surface);color:var(--ink-dim);font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border-radius:2px;transition:all .12s;
+  line-height:1;user-select:none;font-family:monospace}
+.z-btn:hover{background:var(--surface2);color:var(--ink);border-color:var(--ink-dim)}
+#legend{position:absolute;bottom:20px;left:68px;z-index:10;
+  font-size:9px;color:var(--ink-dim);letter-spacing:.06em;line-height:2}
+.leg-row{display:flex;align-items:center;gap:7px;margin-bottom:1px}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.leg-dot.sf{width:13px;height:13px}
+#spin-hint{position:absolute;bottom:20px;right:20px;font-size:8px;
+  color:var(--ink-faint);letter-spacing:.06em;line-height:1.8;
+  text-align:right;pointer-events:none;opacity:1;transition:opacity 1s}
+#panel{width:260px;min-width:260px;border-left:1px solid var(--rule);
+  background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
+.pn-head{padding:14px 16px 12px;border-bottom:1px solid var(--rule)}
+.pn-head h2{font-family:Georgia,serif;font-size:12px;font-weight:700;margin-bottom:3px}
+.pn-head p{font-size:8px;color:var(--ink-dim);letter-spacing:.06em;
+  line-height:1.5;text-transform:uppercase}
+.pn-tags{flex:1;overflow-y:auto;padding:12px 16px;
+  scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+.pn-empty{font-size:9px;color:var(--ink-faint);font-style:italic;line-height:1.6}
+.tag-chip{display:flex;align-items:flex-start;justify-content:space-between;
+  padding:5px 0;border-bottom:1px solid var(--rule);
+  font-size:9px;letter-spacing:.04em;gap:6px}
+.tag-chip:last-child{border-bottom:none}
+.tag-chip .tname{flex:1;line-height:1.4;color:var(--ink)}
+.tag-chip .tdisc{font-size:7px;padding:1px 4px;border-radius:1px;
+  letter-spacing:.08em;flex-shrink:0;margin-top:1px}
+.tag-chip .tremove{background:none;border:none;color:var(--ink-dim);
+  cursor:pointer;font-size:14px;padding:0 2px;line-height:1;
+  transition:color .1s;flex-shrink:0;font-family:monospace}
+.tag-chip .tremove:hover{color:var(--ink)}
+.pn-foot{border-top:1px solid var(--rule);padding:12px 16px;
+  display:flex;flex-direction:column;gap:8px}
+#match-count{font-size:9px;color:var(--ink-dim);letter-spacing:.06em;text-align:center}
+#match-count span{color:var(--ink);font-weight:500}
+.act-btn{width:100%;padding:7px 10px;border:1px solid var(--rule-lt);
+  background:transparent;color:var(--ink);font-family:monospace;font-size:9px;
+  letter-spacing:.08em;text-transform:uppercase;cursor:pointer;
+  border-radius:2px;transition:all .12s}
+.act-btn:hover{background:var(--surface2);border-color:var(--ink-dim)}
+.act-btn.primary{border-color:#c84040;color:#c84040}
+.act-btn.primary:hover{background:rgba(200,64,64,.08)}
+.act-btn.lv-btn{border-color:var(--ink-dim);color:var(--ink-dim)}
+.act-btn.lv-btn.on{border-color:#c8a84a;color:#c8a84a}
+.act-btn:disabled{opacity:.35;cursor:default;pointer-events:none}
+#save-notice{font-size:8px;color:var(--ink-dim);text-align:center;
+  letter-spacing:.04em;opacity:0;transition:opacity .4s}
+#save-notice.show{opacity:1}
+#dq-note{padding:10px 16px;border-top:1px solid var(--rule);
+  font-size:8px;color:var(--ink-faint);letter-spacing:.04em;line-height:1.6}
+#loading{position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;font-size:10px;color:var(--ink-dim);
+  letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="layout">
+  <div id="canvas-wrap">
+    <div id="header">
+      <h1>Research Field Map</h1>
+      <span class="sub">Drag to rotate &middot; Scroll to zoom &middot; Click node to add to profile</span>
+      <div id="header-btns">
+        <a class="hdr-btn" href="openings_v8.html" target="_blank">Dashboard &#8599;</a>
+        <a class="hdr-btn" href="openings_v8.html#section-fieldmap" target="_blank">Methods &#8599;</a>
+      </div>
+    </div>
+    <canvas id="map"></canvas>
+    <div id="loading">Building field map&#8230;</div>
+    <div id="tooltip"></div>
+    <div id="zoom-ctrl">
+      <button class="z-btn" id="z-in">+</button>
+      <button class="z-btn" id="z-out">&#8722;</button>
+      <button class="z-btn" id="z-rst" title="Reset view">&#8857;</button>
+    </div>
+    <div id="legend">
+      <div class="leg-row"><div class="leg-dot sf" style="background:#5b8db5"></div> Architecture</div>
+      <div class="leg-row"><div class="leg-dot sf" style="background:#4a8f62"></div> Landscape &amp; Urban</div>
+      <div class="leg-row"><div class="leg-dot sf" style="background:#a07838"></div> Expanded Field</div>
+      <div class="leg-row">
+        <div style="display:flex;gap:3px">
+          <div class="leg-dot" style="background:#4e6e82"></div>
+          <div class="leg-dot" style="background:#3e6452"></div>
+          <div class="leg-dot" style="background:#7a5e30"></div>
+        </div>&nbsp;Topics (dominant discipline)
+      </div>
+      <div style="margin-top:5px;line-height:1.9">
+        Node size &middot; record count<br>
+        Edge weight &middot; co-occurrence<br>
+        <span style="color:#c84040">Red ring</span> &middot; in research profile<br>
+        <span style="opacity:.35">Faint node</span> &middot; sparse connections
+      </div>
+    </div>
+    <div id="spin-hint">Drag &middot; rotate &nbsp; Scroll &middot; zoom<br>Middle mouse &middot; orbit</div>
+  </div>
+  <div id="panel">
+    <div class="pn-head">
+      <h2>Research Profile</h2>
+      <p>Select tags to filter<br>the Openings dashboard</p>
+    </div>
+    <div class="pn-tags" id="tag-list">
+      <p class="pn-empty">Click nodes on the map<br>to add research interests.</p>
+    </div>
+    <div class="pn-foot">
+      <div id="match-count">&#8212;</div>
+      <button class="act-btn primary" id="btn-save" disabled>Save profile to dashboard</button>
+      <button class="act-btn" id="btn-clear" disabled>Clear selection</button>
+      <button class="act-btn lv-btn" id="btn-lv">Low Vision</button>
+      <div id="save-notice">Profile saved.</div>
+    </div>
+    <div id="dq-note">Profile stored locally in browser.<br>Clearing browser data resets selection.</div>
+  </div>
+</div>
+
+<script src="openings_data.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ═══════════════════════════════════════
+   COLOUR HELPERS
+═══════════════════════════════════════ */
+function hslToHex(h,s,l){
+  s/=100;l/=100;
+  var k=function(n){return(n+h/30)%12;};
+  var a=s*Math.min(l,1-l);
+  var f=function(n){return l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));};
+  var x=function(v){return Math.round(v*255).toString(16).padStart(2,'0');};
+  return '#'+x(f(0))+x(f(8))+x(f(4));
+}
+function hexAlpha(hex,a){
+  var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return 'rgba('+r+','+g+','+b+','+Math.min(1,Math.max(0,a)).toFixed(3)+')';
+}
+// Atmospheric perspective: blend color toward bg (#0d0c0a) as zf decreases
+var BG_R=13,BG_G=12,BG_B=10;
+function atmosphericHex(hex,zf){
+  var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  var t=Math.max(0,Math.min(1,zf*zf)); // zf² blend factor: front=original, back=bg
+  return [Math.round(r*t+BG_R*(1-t)),Math.round(g*t+BG_G*(1-t)),Math.round(b*t+BG_B*(1-t))];
+}
+function atmosphericRGBA(hex,zf,a){
+  var rgb=atmosphericHex(hex,zf);
+  return 'rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+','+Math.min(1,Math.max(0,a)).toFixed(3)+')';
+}
+
+/* ═══════════════════════════════════════
+   PALETTE
+═══════════════════════════════════════ */
+var DISC_HEX={Architecture:'#5b8db5',Landscape:'#4a8f62','Expanded Field':'#a07838'};
+var DISC_ABBR={Architecture:'A',Landscape:'L','Expanded Field':'E'};
+
+var DISC_MAP={
+  'Architectural History':'Architecture','Theory & Criticism':'Architecture',
+  'Design Research':'Architecture','Pedagogy & Curriculum':'Architecture',
+  'Building Science':'Architecture','Materials & Assemblies':'Architecture',
+  'Sustainability & Resilience':'Architecture','Adaptive Reuse & Preservation':'Architecture',
+  'Practice & Professional Culture':'Architecture','Representation & Media':'Architecture',
+  'Housing & Domesticity':'Architecture',
+  'Landscape History & Theory':'Landscape','Ecological Design & Restoration':'Landscape',
+  'Urban Design & Master Planning':'Landscape','Climate Adaptation':'Landscape',
+  'Art Theory, Visual Culture & Cultural Production':'Expanded Field',
+  'Fabrication, Design-Build & Making':'Expanded Field',
+  'Digital Fabrication & Prototyping':'Expanded Field',
+  'Materials Science & Building Technology':'Expanded Field',
+  'Construction Management & Process':'Expanded Field'
+};
+
+function topicColor(disc){
+  if(disc==='Architecture')   return hslToHex(210,28,42);
+  if(disc==='Landscape')      return hslToHex(145,26,40);
+  if(disc==='Expanded Field') return hslToHex(35,32,40);
+  return hslToHex(30,7,42);
+}
+
+/* ═══════════════════════════════════════
+   BUILD GRAPH FROM DATA
+   Called once after DATA loads.
+   min_topic_count scales with dataset size.
+═══════════════════════════════════════ */
+var nodes=[], edges=[], nodeIdx={};
+var GRAPH_RECORDS=[];
+
+function buildGraph(){
+  var recordCount=DATA.length;
+  var MIN_TOPIC=Math.floor(2+recordCount/100); // scales: 55→2, 200→4, 500→7
+
+  // ── 1. Count subfields and topics ──
+  var sfCount={}, tCount={};
+  DATA.forEach(function(r){
+    (r.subfield||[]).forEach(function(sf){ sfCount[sf]=(sfCount[sf]||0)+1; });
+    (r.topics||[]).forEach(function(t){  tCount[t]=(tCount[t]||0)+1; });
+  });
+
+  // Qualifying topics
+  var qualTopics={};
+  Object.keys(tCount).forEach(function(t){
+    if(tCount[t]>=MIN_TOPIC) qualTopics[t]=tCount[t];
+  });
+
+  // ── 2. Build GRAPH_RECORDS (subfield + filtered topics per record) ──
+  GRAPH_RECORDS=DATA.map(function(r){
+    return {
+      id:r.id,
+      sf:(r.subfield||[]),
+      t:(r.topics||[]).filter(function(t){return qualTopics[t]>0;})
+    };
+  });
+
+  // ── 3. Co-occurrence edges ──
+  var edgeCount={};
+  GRAPH_RECORDS.forEach(function(r){
+    var tags=r.sf.concat(r.t);
+    for(var i=0;i<tags.length;i++){
+      for(var j=i+1;j<tags.length;j++){
+        var a=tags[i],b=tags[j];
+        if(a>b){var tmp=a;a=b;b=tmp;} // sort pair
+        var key=a+'|||'+b;
+        edgeCount[key]=(edgeCount[key]||0)+1;
+      }
+    }
+  });
+  // MIN_EDGE scales with record count: 2 at 55 recs, 4 at 200, 7 at 500
+  var MIN_EDGE=Math.max(2,Math.floor(recordCount/20));
+  var rawEdges=[];
+  Object.keys(edgeCount).forEach(function(key){
+    if(edgeCount[key]>=MIN_EDGE){
+      var parts=key.split('|||');
+      rawEdges.push([parts[0],parts[1],edgeCount[key]]);
+    }
+  });
+
+  // ── 4. Topic dominant discipline ──
+  var sfSet=new Set(Object.keys(sfCount));
+  var topicDiscW={};
+  rawEdges.forEach(function(e){
+    var a=e[0],b=e[1],w=e[2];
+    var aSF=sfSet.has(a),bSF=sfSet.has(b);
+    if(aSF&&!bSF&&DISC_MAP[a]){
+      if(!topicDiscW[b])topicDiscW[b]={};
+      topicDiscW[b][DISC_MAP[a]]=(topicDiscW[b][DISC_MAP[a]]||0)+w;
+    }
+    if(bSF&&!aSF&&DISC_MAP[b]){
+      if(!topicDiscW[a])topicDiscW[a]={};
+      topicDiscW[a][DISC_MAP[b]]=(topicDiscW[a][DISC_MAP[b]]||0)+w;
+    }
+  });
+  var TOPIC_DISC={};
+  Object.keys(qualTopics).forEach(function(t){
+    var scores=topicDiscW[t]||{};
+    var best=null,bestW=0;
+    Object.keys(scores).forEach(function(d){if(scores[d]>bestW){bestW=scores[d];best=d;}});
+    TOPIC_DISC[t]=best;
+  });
+
+  // ── 5. Satellite detection ──
+  var hasSFEdge={};
+  rawEdges.forEach(function(e){
+    var a=e[0],b=e[1];
+    if(sfSet.has(a)&&!sfSet.has(b)) hasSFEdge[b]=true;
+    if(sfSet.has(b)&&!sfSet.has(a)) hasSFEdge[a]=true;
+  });
+
+  // ── 6. Build node objects ──
+  nodes=[];
+  nodeIdx={};
+  var sfOrder=Object.keys(sfCount).sort(function(a,b){return sfCount[b]-sfCount[a];});
+  sfOrder.forEach(function(sf){
+    var disc=DISC_MAP[sf]||'Architecture';
+    nodes.push({id:sf,type:'subfield',count:sfCount[sf],disc:disc,
+      color:DISC_HEX[disc]||'#5b8db5',satellite:false,
+      x:(Math.random()-.5)*320,y:(Math.random()-.5)*320,z:(Math.random()-.5)*120,
+      vx:0,vy:0,vz:0});
+  });
+  var tOrder=Object.keys(qualTopics).sort(function(a,b){return qualTopics[b]-qualTopics[a];});
+  tOrder.forEach(function(t){
+    var disc=TOPIC_DISC[t]||null;
+    var sat=!hasSFEdge[t];
+    nodes.push({id:t,type:'topic',count:qualTopics[t],disc:disc,
+      color:topicColor(disc),satellite:sat,
+      x:(Math.random()-.5)*320,y:(Math.random()-.5)*320,z:(Math.random()-.5)*120,
+      vx:0,vy:0,vz:0});
+  });
+  nodes.forEach(function(n,i){nodeIdx[n.id]=i;});
+
+  // ── 7. Build edge objects ──
+  var MAX_W=0;
+  rawEdges.forEach(function(e){if(e[2]>MAX_W)MAX_W=e[2];});
+  edges=rawEdges.map(function(e){
+    return {s:nodes[nodeIdx[e[0]]],t:nodes[nodeIdx[e[1]]],w:e[2]};
+  }).filter(function(e){return e.s&&e.t;});
+
+  window._MAX_W=MAX_W;
+  // Compute node degree (edge count) for degree-weighted repulsion
+  var degreeMap={};
+  edges.forEach(function(e){
+    degreeMap[e.s.id]=(degreeMap[e.s.id]||0)+1;
+    degreeMap[e.t.id]=(degreeMap[e.t.id]||0)+1;
+  });
+  var maxDeg=Math.max(1,Math.max.apply(null,Object.values(degreeMap)));
+  nodes.forEach(function(n){n.degree=degreeMap[n.id]||0;n.degNorm=n.degree/maxDeg;});
+
+  // Hide loading indicator
+  var _buildEnd=Date.now();
+  var _minShow=500; // min ms loading overlay shown
+  var _elapsed=_buildEnd-_buildStart;
+  var _delay=Math.max(0,_minShow-_elapsed);
+  setTimeout(function(){
+    var ld=document.getElementById('loading');
+    if(ld)ld.style.display='none';
+    var cv=document.getElementById('map');
+    if(cv)cv.style.opacity='1';
+  },_delay);
+
+  console.log('Graph built: '+nodes.length+' nodes, '+edges.length+' edges, '+
+    'MIN_TOPIC='+MIN_TOPIC+' ('+recordCount+' records)');
+}
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+var selected=new Set();
+try{var sv=JSON.parse(localStorage.getItem('openings_profile')||'[]');
+  if(Array.isArray(sv))sv.forEach(function(t){selected.add(t);});}catch(e){}
+
+var lvMode=false;
+try{lvMode=localStorage.getItem('openings_lv')==='1';}catch(e){}
+if(lvMode)document.body.classList.add('lv');
+
+/* ═══════════════════════════════════════
+   SIZING
+═══════════════════════════════════════ */
+function baseRadius(n){
+  var raw=n.type==='subfield'?5+Math.sqrt(n.count)*2.2:3+Math.sqrt(n.count)*1.5;
+  var cap=n.type==='subfield'?16:10;
+  return Math.min(raw,cap);
+}
+function labelFontSize(n){var raw=n.type==='subfield'?6+Math.sqrt(n.count)*0.60:5.5+Math.sqrt(n.count)*0.25;var cap=n.type==='subfield'?10.5:7.5;return Math.min(raw,cap);}
+function labelFW(n){
+  if(n.type==='subfield')return n.count>=8?'600':n.count>=4?'500':'400';
+  return n.count>=4?'500':'300';
+}
+
+/* ═══════════════════════════════════════
+   SIMULATION
+═══════════════════════════════════════ */
+var simAlpha=1.0;
+var ADECAY=0.0175,AMIN=0.003,VDECAY=0.45;
+function simTick(){
+  if(!nodes.length||simAlpha<AMIN)return;
+  simAlpha*=(1-ADECAY);
+  var MAX_W=window._MAX_W||1;
+  var i,j,a,b,dx,dy,dz,d,d2,f,str,td,rep;
+  for(i=0;i<edges.length;i++){
+    var s=edges[i].s,t=edges[i].t,w=edges[i].w;
+    str=0.3+(w/MAX_W)*0.4;td=110-(w/MAX_W)*50;
+    dx=t.x-s.x;dy=t.y-s.y;dz=t.z-s.z;
+    d=Math.sqrt(dx*dx+dy*dy+dz*dz)||1;
+    f=(d-td)/d*str*simAlpha;
+    s.vx+=dx*f;s.vy+=dy*f;s.vz+=dz*f;
+    t.vx-=dx*f;t.vy-=dy*f;t.vz-=dz*f;
+  }
+  for(i=0;i<nodes.length;i++){
+    for(j=i+1;j<nodes.length;j++){
+      a=nodes[i];b=nodes[j];
+      dx=b.x-a.x;dy=b.y-a.y;dz=b.z-a.z;
+      d2=dx*dx+dy*dy+dz*dz||1;d=Math.sqrt(d2);
+      // Repulsion scales with node count to maintain readability
+      var repScale=Math.max(1.0,nodes.length/22);
+      // Degree-weighted: high-degree nodes push harder, spreading dense clusters
+      var degBoost=1.0+((a.degNorm||0)+(b.degNorm||0))*1.2;
+      rep=(a.type==='subfield'&&b.type==='subfield')?-28000*repScale*degBoost:(a.type==='topic'&&b.type==='topic')?-8000*repScale*degBoost:-14000*repScale*degBoost;
+      f=rep/d2/d*simAlpha;
+      a.vx+=dx*f;a.vy+=dy*f;a.vz+=dz*f;
+      b.vx-=dx*f;b.vy-=dy*f;b.vz-=dz*f;
+    }
+  }
+  var cx=0,cy=0,cz=0;
+  for(i=0;i<nodes.length;i++){cx+=nodes[i].x;cy+=nodes[i].y;cz+=nodes[i].z;}
+  cx/=nodes.length;cy/=nodes.length;cz/=nodes.length;
+  for(i=0;i<nodes.length;i++){
+    nodes[i].vx-=cx*0.04*simAlpha;nodes[i].vy-=cy*0.04*simAlpha;nodes[i].vz-=cz*0.04*simAlpha;
+    nodes[i].vx*=VDECAY;nodes[i].vy*=VDECAY;nodes[i].vz*=VDECAY;
+    nodes[i].x+=nodes[i].vx;nodes[i].y+=nodes[i].vy;nodes[i].z+=nodes[i].vz;
+    if(Math.abs(nodes[i].x)>420)nodes[i].vx-=nodes[i].x*0.05*simAlpha;
+    if(Math.abs(nodes[i].y)>420)nodes[i].vy-=nodes[i].y*0.05*simAlpha;
+    if(Math.abs(nodes[i].z)>240)nodes[i].vz-=nodes[i].z*0.08*simAlpha;
+  }
+}
+
+/* ═══════════════════════════════════════
+   INERTIA — flick-only
+═══════════════════════════════════════ */
+var FRICTION=0.72,FLICK_THRESH=0.030,MAX_VEL=0.025;
+var velX=0,velY=0;
+var hoveredId=null;
+function inertiaStep(){
+  if(dragging||panDragging)return;
+  if(Math.abs(velX)<0.0001&&Math.abs(velY)<0.0001){velX=0;velY=0;return;}
+  rotY+=velY;rotX+=velX;
+  if(rotX>Math.PI/2.2){rotX=Math.PI/2.2;velX*=-0.3;}
+  if(rotX<-Math.PI/2.2){rotX=-Math.PI/2.2;velX*=-0.3;}
+  velX*=FRICTION;velY*=FRICTION;
+}
+
+/* ═══════════════════════════════════════
+   CANVAS / PROJECTION
+═══════════════════════════════════════ */
+var canvas=document.getElementById('map');
+var ctx=canvas.getContext('2d');
+var W,H,dpr,scale=1,rotX=0.22,rotY=0.18;
+
+function resize(){
+  var wrap=document.getElementById('canvas-wrap');
+  W=wrap.clientWidth;H=wrap.clientHeight;
+  dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(W*dpr);
+  canvas.height=Math.round(H*dpr);
+  canvas.style.width=W+'px';
+  canvas.style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',resize);
+// Initial resize deferred to first rAF (see bootstrap)
+
+function project(x,y,z){
+  if(!W||!H)return{sx:0,sy:0,zFactor:0.001,z2:0};
+  var y1=y*Math.cos(rotX)-z*Math.sin(rotX);
+  var z1=y*Math.sin(rotX)+z*Math.cos(rotX);
+  var x2=x*Math.cos(rotY)+z1*Math.sin(rotY);
+  var z2=-x*Math.sin(rotY)+z1*Math.cos(rotY);
+  var zf=Math.min(1.3,(700*scale)/(700*scale+z2+350));
+  return{sx:W/2+x2*zf*scale,sy:H/2+y1*zf*scale,zFactor:zf,z2:z2};
+}
+
+/* ═══════════════════════════════════════
+   DRAW
+═══════════════════════════════════════ */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  if(!nodes.length)return;
+  var i,proj=[],p,n,sx,sy,zf,r,col,isSel,dim,ghost,fillA,strokeA,lw;
+  for(i=0;i<nodes.length;i++){
+    p=project(nodes[i].x,nodes[i].y,nodes[i].z);
+    proj.push({n:nodes[i],sx:p.sx,sy:p.sy,zFactor:p.zFactor,z2:p.z2});
+  }
+  proj.sort(function(a,b){return a.z2-b.z2;});
+  var any=selected.size>0;
+  var lv=lvMode;
+
+  // EDGES
+  for(i=0;i<edges.length;i++){
+    var ps=project(edges[i].s.x,edges[i].s.y,edges[i].s.z);
+    var pt=project(edges[i].t.x,edges[i].t.y,edges[i].t.z);
+    var zfm=(ps.zFactor+pt.zFactor)/2;
+    var w=edges[i].w;
+    var bs=selected.has(edges[i].s.id),bt=selected.has(edges[i].t.id);
+    var op;
+    var zfm2=zfm*zfm;var zfm3=zfm2*zfm;
+    if(!any)         op=lv?(0.25+w*0.10)*zfm2:(0.12+w*0.06)*zfm3;
+    else if(bs&&bt)  op=(0.80+w*0.08)*zfm2;
+    else if(bs||bt)  op=(0.35+w*0.05)*zfm2;
+    else             op=lv?(0.15+w*0.04)*zfm2:(0.05+w*0.02)*zfm3;
+    if(!ps.zFactor||!pt.zFactor||ps.zFactor<0.01||pt.zFactor<0.01)continue;
+    // Gradient edge: front endpoint bright, back endpoint near-invisible
+    var psfm3=ps.zFactor*ps.zFactor*ps.zFactor;
+    var ptfm3=pt.zFactor*pt.zFactor*pt.zFactor;
+    var edgeCol=(bs&&bt)?'200,64,64':'190,175,155';
+    var opS=(bs&&bt)?(0.50+w*0.04)*psfm3:(0.06+w*0.015)*psfm3;
+    var opT=(bs&&bt)?(0.50+w*0.04)*ptfm3:(0.06+w*0.015)*ptfm3;
+    var grad=ctx.createLinearGradient(ps.sx,ps.sy,pt.sx,pt.sy);
+    grad.addColorStop(0,'rgba('+edgeCol+','+Math.min(1,opS).toFixed(3)+')');
+    grad.addColorStop(1,'rgba('+edgeCol+','+Math.min(1,opT).toFixed(3)+')');
+    ctx.beginPath();ctx.moveTo(ps.sx,ps.sy);ctx.lineTo(pt.sx,pt.sy);
+    ctx.strokeStyle=grad;
+    var eLW=(bs||bt)?((lv?1.2:0.7)+w*0.3)*zfm:((lv?0.9:0.35)+w*0.18)*zfm;
+    ctx.lineWidth=eLW;ctx.stroke();
+  }
+
+  // HALOS
+  for(i=0;i<proj.length;i++){
+    n=proj[i].n;sx=proj[i].sx;sy=proj[i].sy;zf=proj[i].zFactor;
+    if(!zf||zf<0.01||isNaN(sx)||isNaN(sy))continue;
+    r=baseRadius(n)*zf*scale;col=n.color;
+    isSel=selected.has(n.id);
+    ghost=n.satellite&&!isSel;
+    if(ghost)continue;
+    dim=(any&&!isSel);
+    var zf2=zf*zf;var zf3=zf2*zf;
+    var hazeFloor=0.008;
+    var hazeA=Math.max(hazeFloor,dim&&!lv?0.040*zf3:lv?0.065*zf2:(0.055+zf*0.02)*zf2);
+    var hazeR=r*5.5;
+    var h2=ctx.createRadialGradient(sx,sy,r*0.3,sx,sy,hazeR);
+    h2.addColorStop(0,atmosphericRGBA(col,zf,hazeA*1.4));
+    h2.addColorStop(0.45,atmosphericRGBA(col,zf,hazeA*0.6));
+    h2.addColorStop(1,atmosphericRGBA(col,zf,0));
+    ctx.beginPath();ctx.arc(sx,sy,hazeR,0,Math.PI*2);ctx.fillStyle=h2;ctx.fill();
+    var glowA=Math.max(0.004,dim&&!lv?0.070*zf3:lv?0.12*zf2:(0.10+zf*0.04)*zf2);
+    var glowR=r*2.8;
+    var gr=ctx.createRadialGradient(sx,sy,0,sx,sy,glowR);
+    gr.addColorStop(0,atmosphericRGBA(col,zf,glowA*1.8));
+    gr.addColorStop(0.5,atmosphericRGBA(col,zf,glowA));
+    gr.addColorStop(1,atmosphericRGBA(col,zf,0));
+    ctx.beginPath();ctx.arc(sx,sy,glowR,0,Math.PI*2);ctx.fillStyle=gr;ctx.fill();
+  }
+
+  // CIRCLES + LABELS
+  for(i=0;i<proj.length;i++){
+    n=proj[i].n;sx=proj[i].sx;sy=proj[i].sy;zf=proj[i].zFactor;
+    if(!zf||zf<0.01||isNaN(sx)||isNaN(sy))continue;
+    r=baseRadius(n)*zf*scale;col=n.color;
+    isSel=selected.has(n.id);
+    ghost=n.satellite&&!isSel;
+    dim=(any&&!isSel&&!ghost);
+
+    var zf2n=zf*zf;var zf3n=zf2n*zf;var zf4n=zf3n*zf;
+    if(ghost){fillA=0.06*zf;strokeA=0.08*zf;lw=0.5*zf;}
+    else if(lv){fillA=isSel?0.82*zf2n:0.72*zf2n;strokeA=isSel?1.0*zf2n:0.92*zf2n;lw=isSel?2.5*zf:2.0*zf;}
+    else{fillA=dim?0.70*zf4n:0.95*zf4n;strokeA=dim?0.80*zf2n:0.98*zf2n;lw=1.4*zf;}
+
+    if(isSel){
+      ctx.beginPath();ctx.arc(sx,sy,r+(lv?5:4)*zf,0,Math.PI*2);
+      ctx.strokeStyle=hexAlpha('#c84040',(lv?1.0:0.88)*zf3n);
+      ctx.lineWidth=(lv?2.5:2)*zf;ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);
+    ctx.fillStyle=atmosphericRGBA(col,zf,fillA);
+    ctx.strokeStyle=atmosphericRGBA(col,zf,strokeA);
+    ctx.lineWidth=lw;ctx.fill();ctx.stroke();
+
+    if(ghost)continue;
+    // Topics: only label if selected, hovered, or subfield
+    if(n.type==='topic'&&!selected.has(n.id)&&hoveredId!==n.id)continue;
+    if(zf<0.35)continue;
+    var minFs=lv?7:6.0;
+    var hoverBoost=(n.type==='topic'&&hoveredId===n.id)?1.3:1.0;
+    var fs=labelFontSize(n)*zf*scale*hoverBoost;
+    if(fs<minFs)continue;
+    if(lv)fs=Math.max(fs,9);
+    // Subfields: brighter ceiling + slower falloff (zf²); topics: zf³
+    var textA=lv?1.0*zf2n:dim?(n.type==='subfield'?0.75*zf2n:0.65*zf3n):(n.type==='subfield'?1.0*zf2n:0.92*zf3n);
+    ctx.font=labelFW(n)+' '+fs.toFixed(1)+'px Courier New,Courier,monospace';
+    ctx.textAlign='center';ctx.textBaseline='bottom';
+    var words=n.id.split(/[\s&\/]+/);
+    var lines=[n.id];
+    if(n.type==='subfield'&&words.length>3){
+      var mid=Math.ceil(words.length/2);
+      lines=[words.slice(0,mid).join(' '),words.slice(mid).join(' ')];
+    }
+    var lh=fs*1.25;
+    var sy0=sy-r-(lv?7:5)*zf-lines.length*lh+lh;
+    for(var li=0;li<lines.length;li++){
+      var ty=sy0+li*lh;
+      ctx.strokeStyle=hexAlpha('#0d0c0a',textA*0.9);
+      ctx.lineWidth=lv?4.5:3.5;ctx.lineJoin='round';
+      ctx.strokeText(lines[li],sx,ty);
+      var rgb=atmosphericHex(col,zf);
+      var lift=(n.type==='subfield')?Math.max(0,zf2n-0.3)*0.55:0;
+      var lr=Math.round(Math.min(255,rgb[0]*(1-lift)+232*lift));
+      var lg=Math.round(Math.min(255,rgb[1]*(1-lift)+224*lift));
+      var lb=Math.round(Math.min(255,rgb[2]*(1-lift)+212*lift));
+      ctx.fillStyle='rgba('+lr+','+lg+','+lb+','+Math.min(1,textA).toFixed(3)+')';
+      ctx.fillText(lines[li],sx,ty);
+    }
+  }
+}
+
+/* ═══════════════════════════════════════
+   LOOP
+═══════════════════════════════════════ */
+function loop(){
+  simTick();
+  inertiaStep();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ═══════════════════════════════════════
+   INTERACTION — left drag: rotate
+                 middle drag: orbit (same as left)
+                 scroll: zoom
+═══════════════════════════════════════ */
+var dragging=false,lastMX=0,lastMY=0,dragMoved=false;
+var panDragging=false,panLastX=0,panLastY=0;
+
+canvas.addEventListener('mousedown',function(e){
+  if(e.button===0){
+    dragging=true;lastMX=e.clientX;lastMY=e.clientY;dragMoved=false;
+    velX=0;velY=0;
+    canvas.style.cursor='grabbing';
+  } else if(e.button===1){
+    e.preventDefault(); // prevent autoscroll
+    panDragging=true;panLastX=e.clientX;panLastY=e.clientY;
+    velX=0;velY=0;
+    canvas.style.cursor='grabbing';
+  }
+});
+
+window.addEventListener('mousemove',function(e){
+  if(dragging){
+    var dx=e.clientX-lastMX,dy=e.clientY-lastMY;
+    if(Math.abs(dx)+Math.abs(dy)>5)dragMoved=true;
+    var fvY=dx*0.008,fvX=dy*0.008;
+    velY=velY*0.4+fvY*0.6;velX=velX*0.4+fvX*0.6;
+    rotY+=fvY;rotX+=fvX;
+    rotX=Math.max(-Math.PI/2.2,Math.min(Math.PI/2.2,rotX));
+    lastMX=e.clientX;lastMY=e.clientY;
+    if(simAlpha<0.05)simAlpha=0.05;
+  } else if(panDragging){
+    // Middle mouse: orbit same as left drag (standard CAD behaviour)
+    var dx=e.clientX-panLastX,dy=e.clientY-panLastY;
+    rotY+=dx*0.008;rotX+=dy*0.008;
+    rotX=Math.max(-Math.PI/2.2,Math.min(Math.PI/2.2,rotX));
+    panLastX=e.clientX;panLastY=e.clientY;
+    if(simAlpha<0.05)simAlpha=0.05;
+  } else {
+    handleHover(e);
+  }
+});
+
+window.addEventListener('mouseup',function(e){
+  if(e.button===0){
+    if(!dragMoved)handleClick(e);
+    dragging=false;canvas.style.cursor='default';
+    var speed=Math.sqrt(velX*velX+velY*velY);
+    if(speed<FLICK_THRESH){velX=0;velY=0;}
+    else if(speed>MAX_VEL){var sc=MAX_VEL/speed;velX*=sc;velY*=sc;}
+  } else if(e.button===1){
+    panDragging=false;canvas.style.cursor='default';
+  }
+});
+
+canvas.addEventListener('wheel',function(e){
+  e.preventDefault();
+  scale*=e.deltaY<0?1.1:0.91;
+  scale=Math.max(0.3,Math.min(4,scale));
+},{passive:false});
+
+// Suppress context menu on middle click
+canvas.addEventListener('contextmenu',function(e){e.preventDefault();});
+
+document.getElementById('z-in').addEventListener('click',function(){scale=Math.min(4,scale*1.3);});
+document.getElementById('z-out').addEventListener('click',function(){scale=Math.max(0.3,scale*0.77);});
+document.getElementById('z-rst').addEventListener('click',function(){
+  scale=1;rotX=0.22;rotY=0.18;velX=0;velY=0;simAlpha=0.4;
+});
+
+/* ═══════════════════════════════════════
+   HIT TESTING
+═══════════════════════════════════════ */
+var tooltip=document.getElementById('tooltip');
+
+function hitNode(mx,my){
+  var best=null,bestZ=-Infinity;
+  for(var i=0;i<nodes.length;i++){
+    var p=project(nodes[i].x,nodes[i].y,nodes[i].z);
+    var r=baseRadius(nodes[i])*p.zFactor*scale;
+    var dx=mx-p.sx,dy=my-p.sy;
+    if(dx*dx+dy*dy<=r*r&&p.z2>bestZ){best=nodes[i];bestZ=p.z2;}
+  }
+  return best;
+}
+
+function handleHover(e){
+  var rect=canvas.getBoundingClientRect();
+  var n=hitNode(e.clientX-rect.left,e.clientY-rect.top);
+  if(n){
+    canvas.style.cursor='pointer';
+    var p=project(n.x,n.y,n.z);
+    var r=baseRadius(n)*p.zFactor*scale;
+    tooltip.style.display='block';
+    tooltip.style.left=(p.sx+r+8)+'px';tooltip.style.top=(p.sy-10)+'px';
+    var disc=n.type==='subfield'?n.disc:(n.disc||null);
+    var dl=disc?' &middot; '+disc+(n.type==='topic'?' (topic)':''):'&middot; topic';
+    var sn=selected.has(n.id)?' &middot; <span style="color:#c84040">in profile</span>':'';
+    var sat=n.satellite?' &middot; <span style="opacity:.5">sparse</span>':'';
+    hoveredId=n.id;
+    tooltip.innerHTML='<strong>'+n.id+'</strong><br>'+n.count+' record'+(n.count!==1?'s':'')+dl+sn+sat;
+  } else {
+    hoveredId=null;
+    canvas.style.cursor='default';
+    tooltip.style.display='none';
+  }
+}
+
+function handleClick(e){
+  var rect=canvas.getBoundingClientRect();
+  var n=hitNode(e.clientX-rect.left,e.clientY-rect.top);
+  if(!n)return;
+  if(selected.has(n.id))selected.delete(n.id);else selected.add(n.id);
+  updatePanel();
+}
+
+/* ═══════════════════════════════════════
+   LOW VISION
+═══════════════════════════════════════ */
+var lvBtn=document.getElementById('btn-lv');
+function applyLV(){
+  if(lvMode){document.body.classList.add('lv');lvBtn.classList.add('on');lvBtn.textContent='Standard';}
+  else{document.body.classList.remove('lv');lvBtn.classList.remove('on');lvBtn.textContent='Low Vision';}
+  try{localStorage.setItem('openings_lv',lvMode?'1':'0');}catch(ex){}
+}
+applyLV();
+lvBtn.addEventListener('click',function(){lvMode=!lvMode;applyLV();});
+
+/* ═══════════════════════════════════════
+   PANEL
+═══════════════════════════════════════ */
+function countMatches(){
+  if(!selected.size||!GRAPH_RECORDS.length)return null;
+  var sel=Array.from(selected);
+  return GRAPH_RECORDS.filter(function(r){
+    var tags=new Set(r.sf.concat(r.t));
+    return sel.some(function(t){return tags.has(t);});
+  }).length;
+}
+
+function updatePanel(){
+  var list=document.getElementById('tag-list');
+  var countEl=document.getElementById('match-count');
+  var btnSav=document.getElementById('btn-save');
+  var btnClr=document.getElementById('btn-clear');
+  if(!selected.size){
+    list.innerHTML='<p class="pn-empty">Click nodes on the map<br>to add research interests.</p>';
+    countEl.innerHTML='&#8212;';btnSav.disabled=true;btnClr.disabled=true;return;
+  }
+  var sorted=Array.from(selected).sort(function(a,b){
+    var na=nodes.find(function(n){return n.id===a;}),nb=nodes.find(function(n){return n.id===b;});
+    if(!na||!nb)return 0;
+    if(na.type!==nb.type)return na.type==='subfield'?-1:1;
+    return nb.count-na.count;
+  });
+  list.innerHTML=sorted.map(function(t){
+    var nd=nodes.find(function(n){return n.id===t;});
+    var disc=nd?(nd.type==='subfield'?nd.disc:nd.disc):null;
+    var hex=disc?DISC_HEX[disc]:'#7a7060';
+    var abbr=disc?DISC_ABBR[disc]:'&middot;';
+    return '<div class="tag-chip">'
+      +'<span class="tname">'+t+'</span>'
+      +(disc?'<span class="tdisc" style="background:'+hex+'22;color:'+hex+';border:1px solid '+hex+'44">'+abbr+'</span>':'')
+      +'<button class="tremove" data-tag="'+t+'">&times;</button>'
+      +'</div>';
+  }).join('');
+  list.querySelectorAll('.tremove').forEach(function(btn){
+    btn.addEventListener('click',function(){selected.delete(btn.dataset.tag);updatePanel();});
+  });
+  var m=countMatches();
+  countEl.innerHTML=m!==null?'<span>'+m+'</span> of '+DATA.length+' records match':'&#8212;';
+  btnSav.disabled=false;btnClr.disabled=false;
+}
+
+document.getElementById('btn-save').addEventListener('click',function(){
+  try{localStorage.setItem('openings_profile',JSON.stringify(Array.from(selected)));}catch(ex){}
+  var notice=document.getElementById('save-notice');
+  notice.classList.add('show');
+  setTimeout(function(){notice.classList.remove('show');},2800);
+});
+document.getElementById('btn-clear').addEventListener('click',function(){selected.clear();updatePanel();});
+
+/* ═══════════════════════════════════════
+   BOOTSTRAP — deferred to first rAF so
+   flex layout is complete before resize()
+═══════════════════════════════════════ */
+var _buildStart=Date.now();
+buildGraph();
+updatePanel();
+requestAnimationFrame(function(){
+  resize();
+  // Pre-warm: run simulation synchronously so graph is settled at first visible frame
+  // 80 ticks: simAlpha drops to ~0.24, velocities near zero from VDECAY=0.45
+  for(var _w=0;_w<80;_w++)simTick();
+  // Reset velocities to zero — prevent any residual movement on reveal
+  nodes.forEach(function(n){n.vx=0;n.vy=0;n.vz=0;});
+  loop();
+});
+
+// Fade out the hint text after 6 seconds
+setTimeout(function(){
+  var hint=document.getElementById('spin-hint');
+  if(hint)hint.style.opacity='0';
+},6000);
+
+})();
+</script>
+</body>
+</html>

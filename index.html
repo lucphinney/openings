@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Openings — Research Opportunities Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1814;
+  --ink-light: #4a4540;
+  --ink-faint: #8a8480;
+  --paper: #f5f2ec;
+  --paper-warm: #ede9e0;
+  --paper-rule: #d8d2c8;
+  --rule: 1px solid var(--paper-rule);
+  --rule-dark: 1px solid #b8b0a4;
+  --accent: #8b3a2a;
+  --accent-pale: #f0e0db;
+
+  --arch:      #1a3e6b;
+  --arch-mid:  #2a5fa0;
+  --arch-pale: #dce8f5;
+  --arch-chip: #c8dcf0;
+
+  --land:      #1e5c38;
+  --land-mid:  #2e8050;
+  --land-pale: #d8eddd;
+  --land-chip: #c0e0cb;
+
+  --exp:       #7a5018;
+  --exp-mid:   #b07a28;
+  --exp-pale:  #f5ead0;
+  --exp-chip:  #ecddb8;
+
+  --shared:      #4a3870;
+  --shared-pale: #e8e4f5;
+  --shared-chip: #d8d0f0;
+}
+
+
+
+/* ── PRIORITY CHECKBOX ── */
+.prio-check{
+  width:14px;height:14px;cursor:pointer;
+  accent-color:var(--accent);
+  vertical-align:middle;
+}
+.prio-col{text-align:center;width:36px;}
+.prio-col-th{text-align:center;width:36px;cursor:pointer;user-select:none;
+  font-size:13px;color:var(--ink-faint);padding-bottom:2px;}
+.prio-col-th:hover{color:var(--ink);}
+.prio-col-th.sorted{color:var(--accent);}
+/* Field Fit column */
+.ff-col{text-align:center;width:52px;}
+.ff-col-th{text-align:center;width:52px;}
+
+
+/* ── CLOSED RECORDS ── */
+.closed-divider{text-align:center;padding:10px 0;}
+.closed-toggle{font-family:'IBM Plex Mono',monospace;font-size:10px;
+  color:var(--ink-faint);background:none;border:1px solid var(--paper-rule);
+  padding:4px 14px;border-radius:2px;cursor:pointer;transition:all .15s;}
+.closed-toggle:hover{border-color:var(--ink-faint);color:var(--ink);}
+tr.closed-row{opacity:0.55;}
+tr.closed-row td{color:var(--ink-faint);}
+
+/* ── SUBMIT PAGE ── */
+.submit-wrap{max-width:680px;margin:0 auto;padding:40px 28px 80px;}
+.submit-form{display:flex;flex-direction:column;gap:14px;margin-top:24px;}
+.sf-group{display:flex;flex-direction:column;gap:4px;}
+.sf-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--ink-faint);}
+.sf-label .req{color:var(--accent);}
+.sf-input,.sf-select,.sf-textarea{
+  padding:7px 10px;border:var(--rule-dark);background:var(--paper);
+  font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink);
+  border-radius:2px;outline:none;width:100%;}
+.sf-input:focus,.sf-select:focus,.sf-textarea:focus{border-color:var(--accent);}
+.sf-textarea{min-height:80px;resize:vertical;font-family:'IBM Plex Sans',sans-serif;font-size:12px;}
+.sf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.submit-btn{padding:9px 20px;background:var(--accent);border:none;color:white;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;
+  text-transform:uppercase;cursor:pointer;border-radius:2px;
+  transition:opacity .15s;align-self:flex-start;}
+.submit-btn:hover{opacity:0.88;}
+.submit-note{font-family:'IBM Plex Mono',monospace;font-size:9px;
+  color:var(--ink-faint);line-height:1.7;margin-top:4px;}
+.submit-tier-note{background:var(--paper-warm);border:var(--rule);
+  padding:12px 16px;border-radius:2px;margin-top:16px;}
+.submit-tier-note p{font-size:12px;line-height:1.7;color:var(--ink-light);}
+
+/* ── PROFILE MATCH COLUMN ── */
+.prof-indicator{font-family:'IBM Plex Mono',monospace;font-size:13px;
+  letter-spacing:0.02em;white-space:nowrap;line-height:1;}
+.prof-none{font-family:'IBM Plex Mono',monospace;font-size:11px;
+  color:var(--paper-rule);letter-spacing:0;}
+.prof-col-head::after{content:' ↕';}
+th.prof-col-head{cursor:pointer;white-space:nowrap;}
+th.prof-col-head:hover{color:var(--ink);}
+th.prof-col-head.sorted{color:var(--accent);}
+
+/* ── TERMS BROWSER PAGE ── */
+.terms-wrap{max-width:980px;margin:0 auto;padding:32px 28px 80px;}
+.terms-search-wrap{position:relative;margin-bottom:24px;}
+.terms-search{width:100%;padding:10px 14px 10px 38px;border:var(--rule-dark);
+  background:var(--paper);font-family:'IBM Plex Mono',monospace;font-size:12px;
+  color:var(--ink);border-radius:2px;outline:none;}
+.terms-search:focus{border-color:var(--accent);}
+.terms-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  color:var(--ink-faint);font-size:14px;pointer-events:none;}
+.terms-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--ink-faint);cursor:pointer;
+  font-size:16px;padding:2px 6px;display:none;}
+.terms-cloud{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:32px;
+  padding:20px;background:var(--paper-warm);border:var(--rule);}
+.terms-cloud-empty{font-family:'IBM Plex Mono',monospace;font-size:11px;
+  color:var(--ink-faint);padding:8px;}
+.term-chip{font-family:'IBM Plex Mono',monospace;padding:3px 9px;border-radius:20px;
+  cursor:pointer;transition:all 0.15s;border:1.5px solid transparent;
+  user-select:none;line-height:1.4;}
+.term-chip:hover{filter:brightness(0.85);}
+.term-chip.active{outline:2px solid var(--accent);outline-offset:1px;}
+.terms-section-label{font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-faint);
+  margin-bottom:10px;display:block;}
+.terms-stats{font-family:'IBM Plex Mono',monospace;font-size:10px;
+  color:var(--ink-faint);margin-bottom:16px;}
+.terms-stats span{color:var(--ink);}
+.terms-results-head{font-family:'IBM Plex Mono',monospace;font-size:10px;
+  color:var(--ink-faint);padding:8px 0;border-top:var(--rule);
+  border-bottom:var(--rule);margin-bottom:12px;}
+.terms-results-head span{color:var(--ink);}
+.terms-records-list{display:flex;flex-direction:column;gap:8px;}
+.term-record{background:white;border:var(--rule);border-left:3px solid var(--paper-rule);
+  padding:12px 14px;cursor:pointer;transition:border-left-color 0.15s;}
+.term-record:hover{border-left-color:var(--accent);}
+.tr-title{font-family:'Libre Baskerville',serif;font-size:13px;line-height:1.3;
+  margin-bottom:3px;}
+.tr-meta{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--ink-faint);
+  display:flex;gap:10px;flex-wrap:wrap;}
+.terms-no-selection{font-family:'Libre Baskerville',serif;font-size:14px;
+  color:var(--ink-faint);text-align:center;padding:40px 20px;font-style:italic;}
+
+/* ── LOW VISION MODE ── */
+body.lv{
+  --ink:#1a1614;--ink-light:#302820;--ink-faint:#6a6058;
+  --paper:#ffffff;--paper-warm:#f8f5f0;--paper-rule:#c0b8b0;
+  --rule:1px solid #c0b8b0;--rule-dark:1px solid #a09890;
+  font-size:15px!important;line-height:1.8!important;
+}
+body.lv .hn-btn.lv-btn.on{background:var(--accent);border-color:var(--accent);color:white;}
+body.lv .methods-body{font-size:15px;line-height:1.9;}
+body.lv .cfp-table td,.lv .full-table td{font-size:13px;}
+body.lv .td-title,.lv .ft-title{font-size:15px;}
+body.lv .tag-chip{font-size:11px;}
+body.lv .type-badge,.lv .travel-badge,.lv .priority-tag{font-size:11px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'IBM Plex Sans',sans-serif;font-weight:300;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.6;min-height:100vh;}
+
+/* ── PAGE SWITCHING ── */
+.page{display:none;}
+.page.active{display:block;}
+
+/* ── HEADER ── */
+header{background:var(--ink);color:var(--paper);border-bottom:3px solid var(--accent);}
+.header-inner{max-width:1440px;margin:0 auto;padding:18px 28px 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.header-wordmark{display:flex;flex-direction:column;gap:2px;}
+.header-title{font-family:'Libre Baskerville',serif;font-size:30px;font-weight:700;letter-spacing:-0.02em;color:var(--paper);line-height:1;}
+.header-title em{font-style:italic;color:#c8b89a;}
+.header-tagline{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#7a7268;margin-top:4px;}
+.header-right{display:flex;align-items:flex-end;gap:24px;}
+.header-stats{display:flex;gap:20px;align-items:flex-end;}
+.header-stat .num{font-family:'Libre Baskerville',serif;font-size:26px;color:var(--paper);line-height:1;display:block;}
+.header-stat .lbl{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:#7a7268;}
+.header-nav{display:flex;gap:2px;align-self:flex-end;}
+.hn-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.06em;padding:5px 14px;border:1px solid #3a3830;background:transparent;color:#9a9288;cursor:pointer;border-radius:2px;transition:all 0.15s;white-space:nowrap;}
+.hn-btn:hover{border-color:#7a7268;color:var(--paper);}
+.hn-btn.active{background:var(--accent);border-color:var(--accent);color:white;}
+
+/* ── DISCIPLINE FILTER BAR ── */
+.disc-bar{background:var(--ink);border-bottom:1px solid #2a2820;}
+.disc-bar-inner{max-width:1440px;margin:0 auto;padding:0 28px 12px;display:flex;gap:6px;align-items:center;}
+.disc-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#5a5550;margin-right:4px;}
+.disc-btn{display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;padding:4px 12px;border-radius:2px;border:1.5px solid transparent;cursor:pointer;transition:all 0.15s;background:transparent;}
+.disc-badge-sm{width:18px;height:18px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;letter-spacing:0;}
+.disc-btn.db-all{color:#7a7268;border-color:#3a3830;}
+.disc-btn.db-all:hover,.disc-btn.db-all.active{background:#3a3830;color:var(--paper);border-color:#3a3830;}
+.disc-btn.db-arch{color:var(--arch-mid);border-color:#2a3a5a;}
+.disc-btn.db-arch .disc-badge-sm{background:var(--arch);color:white;}
+.disc-btn.db-arch:hover,.disc-btn.db-arch.active{background:var(--arch);color:white;border-color:var(--arch);}
+.disc-btn.db-arch:hover .disc-badge-sm,.disc-btn.db-arch.active .disc-badge-sm{background:rgba(255,255,255,0.2);}
+.disc-btn.db-land{color:var(--land-mid);border-color:#1e3a28;}
+.disc-btn.db-land .disc-badge-sm{background:var(--land);color:white;}
+.disc-btn.db-land:hover,.disc-btn.db-land.active{background:var(--land);color:white;border-color:var(--land);}
+.disc-btn.db-land:hover .disc-badge-sm,.disc-btn.db-land.active .disc-badge-sm{background:rgba(255,255,255,0.2);}
+.disc-btn.db-exp{color:var(--exp-mid);border-color:#3a2a10;}
+.disc-btn.db-exp .disc-badge-sm{background:var(--exp);color:white;}
+.disc-btn.db-exp:hover,.disc-btn.db-exp.active{background:var(--exp);color:white;border-color:var(--exp);}
+.disc-btn.db-exp:hover .disc-badge-sm,.disc-btn.db-exp.active .disc-badge-sm{background:rgba(255,255,255,0.2);}
+
+/* ── TOOLBAR ── */
+.toolbar{background:var(--paper-warm);border-bottom:var(--rule-dark);position:sticky;top:0;z-index:200;box-shadow:0 2px 10px rgba(26,24,20,0.07);}
+.toolbar-primary{max-width:1440px;margin:0 auto;padding:7px 28px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+.search-wrap{position:relative;flex:1;min-width:150px;max-width:220px;}
+.search-icon{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-size:12px;pointer-events:none;}
+.search-wrap input{width:100%;padding:5px 8px 5px 26px;border:var(--rule-dark);background:var(--paper);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink);border-radius:2px;outline:none;}
+.search-wrap input:focus{border-color:var(--accent);}
+.filter-group{display:flex;align-items:center;gap:5px;}
+.filter-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);white-space:nowrap;}
+select{padding:4px 22px 4px 7px;border:var(--rule-dark);background:var(--paper);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink);border-radius:2px;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238a8480'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;outline:none;}
+select:focus{border-color:var(--accent);}
+.tb-divider{width:1px;height:18px;background:var(--paper-rule);flex-shrink:0;}
+.view-toggle{display:flex;border:var(--rule-dark);border-radius:2px;overflow:hidden;}
+.view-btn{padding:4px 10px;background:var(--paper);border:none;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);transition:all 0.15s;}
+.view-btn.active{background:var(--ink);color:var(--paper);}
+.results-count{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);margin-left:auto;white-space:nowrap;}
+
+/* ── SUBFIELD STRIP ── */
+.subfield-strip{border-top:var(--rule);background:var(--paper);overflow-x:auto;scrollbar-width:none;}
+.subfield-strip::-webkit-scrollbar{display:none;}
+.subfield-strip-inner{max-width:1440px;margin:0 auto;padding:6px 28px;display:flex;gap:4px;align-items:center;white-space:nowrap;min-width:min-content;}
+.strip-label{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-faint);margin-right:4px;flex-shrink:0;}
+.strip-divider{width:1px;height:14px;background:var(--paper-rule);margin:0 4px;flex-shrink:0;}
+.sf-chip{display:inline-flex;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:9px;padding:3px 8px;border-radius:20px;cursor:pointer;transition:all 0.15s;border:1.5px solid transparent;white-space:nowrap;user-select:none;flex-shrink:0;}
+.sf-arch{background:var(--arch-pale);color:var(--arch);border-color:var(--arch-chip);}
+.sf-arch:hover,.sf-arch.active{background:var(--arch);color:white;border-color:var(--arch);}
+.sf-land{background:var(--land-pale);color:var(--land);border-color:var(--land-chip);}
+.sf-land:hover,.sf-land.active{background:var(--land);color:white;border-color:var(--land);}
+.sf-exp{background:var(--exp-pale);color:var(--exp);border-color:var(--exp-chip);}
+.sf-exp:hover,.sf-exp.active{background:var(--exp);color:white;border-color:var(--exp);}
+.sf-shared{background:var(--shared-pale);color:var(--shared);border-color:var(--shared-chip);}
+.sf-shared:hover,.sf-shared.active{background:var(--shared);color:white;border-color:var(--shared);}
+.sf-all{background:var(--paper-warm);color:var(--ink-light);border-color:var(--paper-rule);}
+.sf-all:hover,.sf-all.active{background:var(--ink);color:white;border-color:var(--ink);}
+
+/* ── MAIN ── */
+main{max-width:1440px;margin:0 auto;padding:20px 28px 60px;}
+
+/* ── DISCIPLINE COLUMN BADGE ── */
+.disc-col{width:32px;padding-right:8px!important;vertical-align:middle!important;}
+.disc-badge{width:24px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;flex-shrink:0;letter-spacing:0;}
+.db-A{background:var(--arch);color:white;}
+.db-L{background:var(--land);color:white;}
+.db-E{background:var(--exp);color:white;}
+/* Multi-discipline: stacked mini badges */
+.disc-stack{display:flex;flex-direction:column;gap:2px;}
+.disc-mini{width:20px;height:14px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:8px;font-weight:700;}
+
+/* ── TABLE ── */
+.cfp-table{width:100%;border-collapse:collapse;}
+.cfp-table thead tr{border-bottom:2px solid var(--ink);}
+.cfp-table th{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-faint);padding:7px 10px 7px 0;text-align:left;white-space:nowrap;cursor:pointer;user-select:none;}
+.cfp-table th:hover{color:var(--ink);}
+.cfp-table th.sorted{color:var(--accent);}
+.cfp-table th:first-child{padding-left:4px;}
+.cfp-table tbody tr{border-bottom:var(--rule);cursor:pointer;transition:background 0.1s;}
+.cfp-table tbody tr:hover{background:var(--paper-warm);}
+.cfp-table tbody tr.urgent{background:#fef8f6;}
+.cfp-table tbody tr.urgent:hover{background:var(--accent-pale);}
+.cfp-table td{padding:9px 10px 9px 0;vertical-align:top;}
+.cfp-table td:first-child{padding-left:4px;}
+
+.td-title{font-family:'Libre Baskerville',serif;font-size:13px;line-height:1.4;max-width:280px;}
+.td-title a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;transition:border-color 0.15s;}
+.td-title a:hover{border-bottom-color:var(--accent);}
+.td-source{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);margin-top:2px;}
+
+.td-deadline{font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap;}
+.dl-main{color:var(--ink);font-weight:500;}
+.dl-abs{font-size:9px;color:var(--ink-faint);display:block;margin-top:1px;}
+.days-tag{font-size:9px;font-weight:500;display:block;margin-top:2px;}
+.days-urgent{color:var(--accent);}
+.days-soon{color:var(--exp);}
+.days-ok{color:var(--land);}
+
+.tag-chip{display:inline-flex;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:9px;padding:2px 6px;border-radius:3px;margin:1px 2px 1px 0;white-space:nowrap;cursor:pointer;transition:filter 0.1s;}
+.tag-chip:hover{filter:brightness(0.88);}
+.chip-arch{background:var(--arch-pale);color:var(--arch);}
+.chip-land{background:var(--land-pale);color:var(--land);}
+.chip-exp{background:var(--exp-pale);color:var(--exp);}
+.sf-tag-arch{background:#eaf0fa;color:var(--arch-mid);}
+.sf-tag-land{background:#e4f2ea;color:var(--land-mid);}
+.sf-tag-exp{background:#f5ead5;color:var(--exp-mid);}
+.sf-tag-shared{background:var(--shared-pale);color:var(--shared);}
+
+.type-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:2px;white-space:nowrap;}
+.type-Journal    {background:#eceaf8;color:#3a2a7a;}
+.type-Conference {background:var(--arch-pale);color:var(--arch);}
+.type-Book       {background:var(--land-pale);color:var(--land);}
+.type-Fellowship {background:var(--exp-pale);color:var(--exp);}
+.type-Competition{background:var(--accent-pale);color:var(--accent);}
+.type-OpenCall   {background:var(--paper-warm);color:var(--ink-light);border:var(--rule);}
+.type-Grant      {background:#e8f5e9;color:#1b5e20;border:1px solid #c8e6c9;}
+
+.travel-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--ink-faint);white-space:nowrap;}
+.tr-in::before{content:'✈ ';}
+.tr-online::before{content:'⊙ ';}
+.tr-hybrid::before{content:'⇌ ';}
+.tr-na{opacity:.35;}
+
+/* ── PRESTIGE SCALE ── */
+/* Shows the full range of possible values; active level is filled */
+.prestige-scale{display:flex;align-items:center;gap:2px;margin-bottom:5px;}
+.ps-node{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.ps-dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--paper-rule);background:transparent;transition:all 0.1s;}
+.ps-dot.filled-fa {background:var(--ink);border-color:var(--ink);}
+.ps-dot.filled-astar{background:var(--accent);border-color:var(--accent);}
+.ps-dot.filled-a  {background:var(--arch);border-color:var(--arch);}
+.ps-dot.filled-b  {background:var(--arch-mid);border-color:var(--arch-mid);opacity:0.6;}
+.ps-dot.filled-c  {background:var(--ink-faint);border-color:var(--ink-faint);opacity:0.5;}
+.ps-lbl{font-family:'IBM Plex Mono',monospace;font-size:7px;color:var(--ink-faint);letter-spacing:0;}
+.ps-lbl.active{color:var(--ink);font-weight:500;}
+.ps-connector{width:8px;height:1px;background:var(--paper-rule);margin-bottom:8px;flex-shrink:0;}
+.prestige-src{font-family:'IBM Plex Mono',monospace;font-size:8px;color:var(--ink-faint);margin-top:1px;}
+
+/* ── INFLUENCE BAR ── */
+.influence-wrap{display:flex;flex-direction:column;gap:2px;}
+.influence-label{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-faint);}
+.influence-track{width:72px;height:6px;background:var(--paper-rule);border-radius:3px;overflow:hidden;}
+.influence-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#e8c97a 0%,#b07a28 100%);position:relative;}
+.influence-fill::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 4px,rgba(255,255,255,0.28) 4px,rgba(255,255,255,0.28) 5px);border-radius:inherit;}
+
+/* ── PRIORITY — editable indicator ── */
+.priority-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:2px 5px 2px 6px;border-radius:2px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;}
+.p-core      {background:var(--accent);color:white;border:1px solid var(--accent);}
+.p-watch     {background:var(--exp-pale);color:var(--exp);border:1px solid var(--exp-chip);}
+.p-peripheral{background:var(--paper-warm);color:var(--ink-faint);border:1px dashed var(--paper-rule);}
+.p-null      {color:var(--paper-rule);font-size:11px;font-family:'IBM Plex Mono',monospace;}
+/* Dashed border on all priority tags signals editability */
+.priority-tag{border-style:dashed!important;}
+.p-core{border-color:rgba(255,255,255,0.4)!important;}
+.pencil-icon{font-size:8px;opacity:0.55;flex-shrink:0;}
+
+
+/* ── CARD VIEW ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;}
+.cfp-card{background:white;border:var(--rule);border-left:4px solid var(--paper-rule);padding:15px 16px;cursor:pointer;transition:border-left-color 0.2s,box-shadow 0.2s;display:flex;flex-direction:column;}
+.cfp-card:hover{border-left-color:var(--accent);box-shadow:0 4px 20px rgba(26,24,20,0.09);}
+.cfp-card.urgent{border-left-color:#c4634f;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;}
+.card-disc-stack{display:flex;gap:3px;}
+.card-title{font-family:'Libre Baskerville',serif;font-size:14px;line-height:1.3;color:var(--ink);}
+.card-source{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);margin-bottom:8px;}
+.card-desc{font-size:12px;line-height:1.55;color:var(--ink-light);margin-bottom:10px;flex:1;}
+.card-tags{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px;}
+.card-footer{display:flex;justify-content:space-between;align-items:flex-end;padding-top:10px;border-top:var(--rule);}
+.card-dl-label{font-family:'IBM Plex Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-faint);display:block;}
+.card-dl-date{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;color:var(--ink);}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(26,24,20,0.5);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--paper);border-top:4px solid var(--accent);max-width:620px;width:100%;max-height:88vh;overflow-y:auto;padding:24px 28px;position:relative;box-shadow:0 24px 64px rgba(26,24,20,0.28);}
+.modal-close{position:absolute;top:14px;right:18px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--ink-faint);line-height:1;}
+.modal-close:hover{color:var(--ink);}
+.modal-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+.modal-title{font-family:'Libre Baskerville',serif;font-size:19px;line-height:1.25;margin-bottom:12px;}
+.modal-tags{margin-bottom:14px;}
+.modal-desc{font-size:13px;line-height:1.65;color:var(--ink-light);margin-bottom:18px;padding-bottom:18px;border-bottom:var(--rule);}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-bottom:18px;}
+.modal-field label{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:3px;}
+.modal-field .val{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink);}
+.modal-link{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-pale);}
+.modal-link:hover{border-bottom-color:var(--accent);}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:56px 20px;display:none;}
+.empty-state.show{display:block;}
+.empty-state p{font-family:'Libre Baskerville',serif;font-size:15px;color:var(--ink-faint);}
+.empty-state small{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--paper-rule);}
+
+/* ── FOOTER ── */
+.site-footer{border-top:var(--rule);max-width:1440px;margin:0 auto;padding:14px 28px;display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--paper-rule);letter-spacing:0.06em;}
+
+/* ── METHODS PAGE ── */
+.methods-wrap{max-width:860px;margin:0 auto;padding:40px 28px 80px;}
+.methods-section{margin-bottom:40px;padding-bottom:40px;border-bottom:var(--rule);}
+.methods-section:last-child{border-bottom:none;}
+.methods-h1{font-family:'Libre Baskerville',serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+.methods-h2{font-family:'Libre Baskerville',serif;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:10px;margin-top:20px;}
+.methods-kicker{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:14px;display:block;}
+.methods-body{font-size:13px;line-height:1.8;color:var(--ink-light);margin-bottom:12px;}
+.methods-body + .methods-body{margin-top:0;}
+
+/* Full filter table */
+.full-filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px;}
+.ff-group{display:flex;flex-direction:column;gap:4px;}
+.ff-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-faint);}
+.ff-select{padding:6px 24px 6px 10px;border:var(--rule-dark);background:var(--paper);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink);border-radius:2px;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238a8480'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;outline:none;width:100%;}
+.ff-select:focus{border-color:var(--accent);}
+.full-search{width:100%;padding:8px 12px;border:var(--rule-dark);background:var(--paper);font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink);border-radius:2px;outline:none;margin-bottom:16px;}
+.full-search:focus{border-color:var(--accent);}
+.methods-results-bar{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);margin-bottom:12px;padding:8px 0;border-top:var(--rule);border-bottom:var(--rule);}
+
+/* Full results table */
+.full-table{width:100%;border-collapse:collapse;font-size:12px;}
+.full-table thead tr{border-bottom:2px solid var(--ink);}
+.full-table th{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);padding:7px 10px 7px 0;text-align:left;cursor:pointer;user-select:none;white-space:nowrap;}
+.full-table th:hover{color:var(--ink);}
+.full-table th.sorted{color:var(--accent);}
+.full-table tbody tr{border-bottom:var(--rule);cursor:pointer;}
+.full-table tbody tr:hover{background:var(--paper-warm);}
+.full-table td{padding:8px 10px 8px 0;vertical-align:top;font-family:'IBM Plex Mono',monospace;color:var(--ink-light);}
+.ft-title{font-family:'Libre Baskerville',serif;font-size:12px;color:var(--ink);line-height:1.35;}
+.ft-src{font-size:9px;color:var(--ink-faint);margin-top:1px;}
+
+/* Prestige scale in methods */
+.prestige-legend{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0;padding:14px;background:var(--paper-warm);border:var(--rule);}
+.pl-item{display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-light);}
+.pl-dot{width:14px;height:14px;border-radius:50%;border:2px solid;flex-shrink:0;}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  .header-inner{flex-direction:column;align-items:flex-start;gap:8px;}
+  .header-right{flex-direction:column;align-items:flex-start;gap:8px;}
+  .toolbar-primary{padding:7px 14px;gap:6px;}
+  .search-wrap{max-width:100%;}
+  .tb-divider,.results-count{display:none;}
+  .subfield-strip-inner{padding:6px 14px;}
+  main{padding:12px 14px 40px;}
+  #table-view{display:none!important;}
+  #card-view{display:block!important;}
+  #btn-table,#btn-card{display:none;}
+  .cards-grid{grid-template-columns:1fr;}
+  .modal{padding:18px 16px;}
+  .modal-grid{grid-template-columns:1fr;}
+  .site-footer{flex-direction:column;gap:4px;}
+  .disc-bar-inner{flex-wrap:wrap;gap:4px;}
+  .methods-wrap{padding:20px 14px 60px;}
+  .full-filter-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){
+  .header-title{font-size:19px;}
+  .filter-group .filter-label{display:none;}
+  .full-filter-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER (always visible) ── -->
+<header>
+  <div class="header-inner">
+    <div class="header-wordmark">
+      <div class="header-title"><em>Openings</em></div>
+      <div class="header-tagline">A Research Opportunities Monitor · Architecture, Landscape Architecture &amp; Allied Fields</div>
+    </div>
+    <div class="header-right">
+      <div class="header-stats">
+        <div class="header-stat">
+          <span class="num" id="total-count">—</span>
+          <span class="lbl">Total Records</span>
+        </div>
+        <div class="header-stat">
+          <span class="num" id="urgent-count">—</span>
+          <span class="lbl">Closing ≤30d</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <button class="hn-btn active" onclick="showPage('dashboard')">Dashboard</button>
+        <button class="hn-btn" onclick="showPage('methods')">About &amp; Methods</button>
+        <button class="hn-btn" onclick="showPage('terms')">Topic Index</button>
+        <a class="hn-btn" href="openings_fieldmap_v9.html" target="_blank">Field Map &#8599;</a>
+        <button class="hn-btn" onclick="showPage('submit')">Submit</button>
+        <button class="hn-btn lv-btn" id="lv-btn" onclick="toggleLV()">Low Vision</button>
+      </nav>
+    </div>
+  </div>
+  <!-- Discipline filter bar -->
+  <div class="disc-bar">
+    <div class="disc-bar-inner">
+      <span class="disc-label">Discipline</span>
+      <button class="disc-btn db-all active" data-disc="" onclick="setDisc(this,'')">All fields</button>
+      <button class="disc-btn db-arch" data-disc="Architecture" onclick="setDisc(this,'Architecture')">
+        <span class="disc-badge-sm" style="background:var(--arch);color:white">A</span> Architecture
+      </button>
+      <button class="disc-btn db-land" data-disc="Landscape Architecture" onclick="setDisc(this,'Landscape Architecture')">
+        <span class="disc-badge-sm" style="background:var(--land);color:white">L</span> Landscape Architecture
+      </button>
+      <button class="disc-btn db-exp" data-disc="Expanded Field" onclick="setDisc(this,'Expanded Field')">
+        <span class="disc-badge-sm" style="background:var(--exp);color:white">E</span> Allied &amp; Expanded Field
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE 1: DASHBOARD                                       -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+
+  <div class="toolbar">
+    <div class="toolbar-primary">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="search" placeholder="Search title, topic, source…">
+      </div>
+      <div class="tb-divider"></div>
+      <div class="filter-group">
+        <span class="filter-label">Type</span>
+        <select id="f-type">
+          <option value="">All types</option>
+          <option>Journal</option><option>Conference</option><option>Book</option>
+          <option>Fellowship</option><option>Competition</option><option>Open Call</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Travel</span>
+        <select id="f-travel">
+          <option value="">Any</option>
+          <option value="In Person">In Person</option>
+          <option value="Hybrid">Hybrid</option>
+          <option value="Online Only">Online</option>
+          <option value="N/A">N/A</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Priority</span>
+        <select id="f-priority">
+          <option value="">All</option>
+          <option value="Core">Marked</option><option>Watch</option><option>Peripheral</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Closing</span>
+        <select id="f-closing">
+          <option value="">Any time</option>
+          <option value="30">≤ 30 days</option>
+          <option value="60">≤ 60 days</option>
+          <option value="90">≤ 90 days</option>
+        </select>
+      </div>
+      <div class="tb-divider"></div>
+      <div class="view-toggle">
+        <button class="view-btn active" id="btn-table" onclick="setView('table')">Table</button>
+        <button class="view-btn" id="btn-card" onclick="setView('card')">Cards</button>
+      </div>
+      <span class="results-count" id="results-count"></span>
+    </div>
+    <div class="subfield-strip">
+      <div class="subfield-strip-inner" id="subfield-strip"></div>
+    </div>
+  </div>
+
+  <main>
+    <div id="table-view">
+      <table class="cfp-table">
+        <thead>
+          <tr>
+            <th style="width:32px;padding-left:4px"></th>
+            <th onclick="sortBy('title')">Title &amp; Source ↕</th>
+            <th onclick="sortBy('deadline')">Deadline ↕</th>
+            <th>Type</th>
+            <th>Subfield</th>
+            <th>Geo &amp; Travel</th>
+            <th onclick="sortBy('prestige')">Prestige / Influence ↕</th>
+            <th class="prio-col-th" onclick="sortBy('priority')" title="Flag as Core priority — click row checkbox to toggle">&#9745; Mark</th>
+            <th class="prof-col-head ff-col-th" id="prof-col-head" onclick="sortBy('profile')" title="Field Fit — open Field Map to set research interests">Field Fit</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div class="empty-state" id="empty-table">
+        <p>No records match.</p><small>Adjust filters or clear subfield selection.</small>
+      </div>
+    </div>
+    <div id="card-view" style="display:none">
+      <div class="cards-grid" id="cards-grid"></div>
+      <div class="empty-state" id="empty-cards">
+        <p>No records match.</p><small>Adjust filters or clear subfield selection.</small>
+      </div>
+    </div>
+  </main>
+
+</div><!-- /page-dashboard -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE 2: ABOUT & METHODS                                 -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-methods">
+<div class="methods-wrap">
+
+  <!-- ABOUT -->
+  <div class="methods-section" id="section-about">
+    <span class="methods-kicker">About this project</span>
+    <h1 class="methods-h1"><em>Openings</em> — A Research Opportunities Monitor</h1>
+
+    <p class="methods-body"><em>This project has been developed with Claude Sonnet 4.6. All documentation has been generated automatically, edited and verified by PI. POC Code generated entirely by AI. If you would prefer to discuss the project with a human, please reach out via <a href="mailto:phinneyc@cua.edu">email</a>.</em></p>
+	<p class="methods-body">The disciplines of architecture and landscape architecture sustain a substantial and expanding body of academic production: peer-reviewed journals, conference proceedings, edited volumes, fellowship programs, open competitions, and hybrid forms of scholarly and creative inquiry. This production is distributed across dozens of independent organizational channels — journal editorial offices, conference program committees, fellowship administrators, research centers — each operating on its own calendar and communication infrastructure, with no cross-index and no consistent metadata standard.</p>
+
+    <p class="methods-body">The practical consequence is inequitable access. Researchers embedded in major institutional centers learn of opportunities through informal networks — departmental listservs, editorial relationships, conference conversations — that are structurally unavailable to early-career scholars, independent practitioners, and those working at disciplinary intersections underserved by any single professional organization. The geography of scholarly opportunity is not neutral; it follows the geography of institutional connectivity.</p>
+
+    <p class="methods-body"><em>Openings</em> addresses this gap. But its ambition extends beyond aggregation as a service. A sufficiently comprehensive and consistently maintained dataset of calls for papers constitutes a novel research corpus <em>about the field itself</em>. The distribution of open calls across subfields maps the current shape of scholarly attention — revealing which topics are active, which are underserved, which are consolidating, and which are emerging. Tracked over time, the dataset records how disciplinary boundaries are drawn and redrawn, how editorial priorities evolve, and how the geographic distribution of events and journals structures access to participation. The project is therefore as much a research instrument as an organizational tool.</p>
+
+    <h2 class="methods-h2">Aims</h2>
+    <p class="methods-body"><strong>Aggregation.</strong> To collect, parse, and organize calls from a curated and extensible source watch list updated on a twice-monthly automated cycle, across architecture, landscape architecture, and allied research disciplines.</p>
+    <p class="methods-body"><strong>Classification.</strong> To apply a defensible subject taxonomy structured as a three-level hierarchy — Discipline, Subfield, Topic — capable of accommodating genuine interdisciplinarity without collapsing meaningful distinctions between subfields or between organizational cultures.</p>
+    <p class="methods-body"><strong>Research instrument.</strong> To develop, over time, a longitudinal dataset capable of supporting empirical analysis of scholarly production patterns, disciplinary attention, and the geography of academic opportunity in design research fields.</p>
+
+    <h2 class="methods-h2">The Research Field Map</h2>
+    <p class="methods-body">The companion <a href="openings_fieldmap_v8.html" target="_blank" style="color:var(--accent);border-bottom:1px solid var(--accent-pale);text-decoration:none">Research Field Map &#8599;</a> visualizes the co-occurrence structure of the subject taxonomy as a three-dimensional force-directed network. Nodes represent subfields and extracted topic terms; edges connect nodes that appear together in the same record, weighted by frequency. The spatial arrangement — computed by a physics simulation that places strongly co-occurring nodes close together — provides a weak but honest representation of conceptual adjacency in the current dataset.</p>
+    <p class="methods-body">The map serves two functions simultaneously. As an <strong>interface</strong>, selecting nodes declares research interests that the dashboard uses to compute a Field Fit score for each record, surfacing the most relevant calls at a glance. As a <strong>reading of the field</strong>, the graph makes visible the current intellectual organization of the source corpus — the relative density of discipline clusters, the terms that bridge otherwise distant subfields, the isolated nodes marking underserved areas of inquiry. Both functions deepen as the dataset grows.</p>
+  </div>
+
+  <!-- USING THE DASHBOARD -->
+  <div class="methods-section" id="section-howto">
+    <span class="methods-kicker">Using the dashboard</span>
+    <h2 class="methods-h2" style="margin-top:0">Navigation</h2>
+    <p class="methods-body">The header provides access to: <strong>Dashboard</strong> (main view); <strong>About &amp; Methods</strong> (this page); <strong>Topic Index</strong> (searchable browser of all extracted terms); <strong>Field Map</strong> (opens in a new tab); <strong>Submit</strong> (propose a new record); <strong>Low Vision</strong> (raises contrast and text size, persists across sessions).</p>
+
+    <h2 class="methods-h2">Filters and search</h2>
+    <p class="methods-body">The <strong>discipline bar</strong> restricts all subsequent filters to a single discipline. The <strong>subfield strip</strong> is a secondary filter; multiple subfields may be active simultaneously. The toolbar <strong>search field</strong> matches against title, source, subfield labels, and topic tags. Type, Travel, Mark, and Closing Within filters are additive and combinable. Columns in the table view are sortable by clicking their headers, including Mark and Field Fit.</p>
+    <p class="methods-body">Closed records (past deadline) are hidden below the main table behind a collapsible row. Click <em>Show N closed records</em> to expand; click again to collapse. Closed records are always visible in the Full Record Browser on this page.</p>
+
+    <h2 class="methods-h2">Record cards</h2>
+    <p class="methods-body">Clicking any row or card opens a detail modal with the full record. The <strong>View original call &#8599;</strong> link opens the primary source URL in a new tab.</p>
+
+    <h2 class="methods-h2">Mark (&#9745;)</h2>
+    <p class="methods-body">The Mark checkbox flags a record as a Core priority. Checked state is stored in your browser's local storage and persists across sessions on the same machine. In the multi-user implementation, priority is stored per authenticated user in the database; the full three-level scale (Core / Watch / Peripheral) is available and shown in the record modal.</p>
+
+    <h2 class="methods-h2">Field Fit</h2>
+    <p class="methods-body">The Field Fit column shows how closely each record matches your declared research interests. Build a profile by selecting nodes in the <a href="openings_fieldmap_v8.html" target="_blank" style="color:var(--accent);border-bottom:1px solid var(--accent-pale);text-decoration:none">Field Map &#8599;</a> and saving it. The indicator is a filling circle: empty (no match) to full (strongest match), in five steps. Scoring is adaptive — tiers are distributed by quintile across the actual range of matches in the current filtered set, so the strongest match always reads at full regardless of profile size or query scope. Sort the column to surface your best matches.</p>
+  </div>
+
+  <!-- METHODS -->
+  <div class="methods-section" id="section-methods">
+    <span class="methods-kicker">Methods</span>
+    <h2 class="methods-h2" style="margin-top:0">Data gathering</h2>
+    <p class="methods-body">The dataset is compiled through a three-stage process: source monitoring, structured extraction, and manual verification. Each ingestion run fetches listing pages from the source watch list, parses candidate records, and passes them to the Claude API (Sonnet model) with a structured extraction prompt that returns title, venue, source URL, deadlines, geography, discipline classification, subfield assignment, topic keywords, and description as a validated JSON object. All extracted records are manually reviewed before inclusion.</p>
+    <p class="methods-body">RSS and Atom feeds were surveyed for all primary sources; most return binary content in this domain's server configurations. HTML listing pages are used instead for Tier A sources. Tier B sources are scraped from structured HTML. Tier C and D sources require human judgment and are monitored on a defined schedule.</p>
+
+    <h2 class="methods-h2">Sources</h2>
+    <p class="methods-body"><strong>Tier A</strong> — machine-readable HTML listings, automated: EAHN, ArtHist.net, TAD.</p>
+    <p class="methods-body"><strong>Tier B</strong> — structured HTML scrape, automated: SAH Opportunities, ACSA, e-flux Announcements, ARCC/ENQ, CELA, EDRA, Docomomo International, JoLA/ECLAS, Landezine, ArchDaily, Artist Communities Alliance, Construction History Society, ACADIA, s-architecture/AASA (AU), IJIA, Joelho (PT), field: journal, Aggregate, Fabrications/SAHANZ.</p>
+    <p class="methods-body"><strong>Tier C</strong> — manually monitored on a defined schedule: Future Anterior, Thresholds (MIT SA+P), Grey Room, October, APT Bulletin, Landscape Journal, Candide (DE), ZARCH (ES), Cahiers de la recherche architecturale (FR), Places Journal, Graham Foundation.</p>
+    <p class="methods-body"><strong>Tier D</strong> — editorial and network channels not accessible by any automated method: guest-editor mailing lists, conference program committee communications, informal colleague forwarding. This is a structural gap, not an omission. Record ID 39 in the current dataset exemplifies it: the abstract deadline was communicated exclusively through a guest-editor network email. A designated submission address allows colleagues and collaborators to forward Tier D calls directly into the review queue; see the Submit page.</p>
+
+    <h2 class="methods-h2">Data currency &amp; update cadence</h2>
+    <p class="methods-body">The dataset is designed to run on a twice-monthly automated ingestion cycle. In the current proof-of-concept phase, records have been ingested manually and each verified against the primary source URL before inclusion. The <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;background:var(--paper-warm);padding:1px 4px">data_quality</code> field distinguishes live records (verified at ingestion) from estimated records (deadline inferred from prior year). All 39 current records carry <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;background:var(--paper-warm);padding:1px 4px">data_quality: live</code>. Deadline currency is computed dynamically against the current date. Closed records are retained in the dataset and visible in the Full Record Browser; they are collapsed in the main dashboard view.</p>
+
+    <h2 class="methods-h2">Prestige &amp; influence</h2>
+    <p class="methods-body"><strong>Verified Prestige</strong> is populated only where an external verifiable source exists — a deliberate policy of honesty about gaps. Sources: ERA 2023 journal tier (A*, A, B, C); Scopus SJR quartile (Q1–Q4) where indexed; or <em>Field-Anchoring</em> for organizations whose institutional role confers prestige independent of citation metrics (SAH, ACSA, CELA, ASLA, EAHN).</p>
+    <div class="prestige-legend">
+      <div class="pl-item"><div class="pl-dot" style="background:var(--ink);border-color:var(--ink)"></div> Field-Anchoring</div>
+      <div class="pl-item"><div class="pl-dot" style="background:var(--accent);border-color:var(--accent)"></div> A*</div>
+      <div class="pl-item"><div class="pl-dot" style="background:var(--arch);border-color:var(--arch)"></div> A</div>
+      <div class="pl-item"><div class="pl-dot" style="background:var(--arch-mid);border-color:var(--arch-mid);opacity:0.7"></div> B</div>
+      <div class="pl-item"><div class="pl-dot" style="background:var(--ink-faint);border-color:var(--ink-faint);opacity:0.6"></div> C</div>
+      <div class="pl-item"><div class="pl-dot" style="background:transparent;border-color:var(--paper-rule);border-style:dashed"></div> Unverified</div>
+    </div>
+    <p class="methods-body"><strong>Influence (estimated)</strong> is a 1–5 composite score assigned by the extraction layer, drawing on detectable signals: index presence (Scopus, DOAJ, EBSCO, A&amp;HCI), organizational affiliation, venue longevity, and editorial board legibility. The striped gradient bar communicates its estimated, non-verified character.</p>
+
+    <h2 class="methods-h2" id="section-fieldmap">Research Field Map — methods</h2>
+    <p class="methods-body">The field map is a three-dimensional force-directed network. <strong>Subfield nodes</strong> (larger, discipline-colored: blue for Architecture, green for Landscape, amber for Expanded Field) represent the 20 subfields of the taxonomy. <strong>Topic nodes</strong> (smaller) represent LLM-extracted keywords appearing in two or more records. Topic color indicates dominant disciplinary affiliation, computed from weighted co-occurrence edges. Node size encodes record count — the sole frequency encoding. Edge weight encodes co-occurrence strength.</p>
+    <p class="methods-body">Layout is computed by a spring-repulsion simulation and is non-deterministic — the graph settles differently each load. This is appropriate: there is no correct spatial embedding of this network, and positional relationships should be read as approximate rather than authoritative. Drag to rotate; scroll to zoom. A fast drag (flick) imparts inertial momentum; a slow drag stops immediately on release. The reset button (&#8857;) restores the initial orientation.</p>
+    <p class="methods-body">Topic nodes with no direct edge to any subfield — currently <em>early career</em>, whose only edge is a topic-topic connection to <em>doctoral research</em> — are rendered faint and unlabeled. This acknowledges sparsity in the current dataset rather than suppressing the term. The Field Fit indicator in the dashboard is a filling circle (empty to full, five steps), scored adaptively by quintile against the distribution of matches in the current filtered view.</p>
+
+    <h2 class="methods-h2">Limitations &amp; gaps</h2>
+    <p class="methods-body"><strong>Dataset scale.</strong> 39 records from 5 Tier A sources. Architecture subfields dominate; Landscape Architecture and Expanded Field are underrepresented. Both will correct as Tier B and C ingestion expands the source base.</p>
+    <p class="methods-body"><strong>Geographic and language bias.</strong> Current records are predominantly European and North American, and English-language. Spanish, German, and French sources are present in the watch list but not yet ingested.</p>
+    <p class="methods-body"><strong>Tier D gap.</strong> Calls communicated through editorial networks and mailing lists are invisible to automated methods. A submission workflow (see Submit page) allows colleagues to forward such calls for review. Hidden records — those marked with a user-specific hide flag in future versions — are excluded from the Field Fit scoring distribution so they do not skew the adaptive quartile calculation. The availability of hidden records via toggle ensures transparency about what has been suppressed.</p>
+    <p class="methods-body"><strong>Prestige gaps.</strong> Many records carry null prestige — the field is only populated where a verifiable external source exists.</p>
+    <p class="methods-body"><strong>Topic vocabulary.</strong> LLM-extracted topics reflect the language of current records. As source diversity expands, normalization will be required to prevent synonym proliferation.</p>
+
+    <h2 class="methods-h2">Taxonomy rationale</h2>
+    <p class="methods-body">The three-discipline structure reflects the organizational reality of the primary professional and scholarly bodies, not a theoretical claim about disciplinary boundaries. <strong>Theory &amp; Criticism</strong> is designated a cross-discipline tag rather than an Architecture-only subfield because theoretical and critical discourse runs through all three disciplines. Subfields were derived by clustering the topic vocabulary of the source watch list against the organizational structure of the primary professional bodies (SAH, ACSA, CELA, EAHN, Docomomo), then reviewed against ERA 2023 journal categorizations and Scopus subject classifications.</p>
+    <p class="methods-body" style="font-size:11px;color:var(--ink-faint);margin-top:16px">Trade publications (Architectural Record, Metropolis, Plan) are editorially commissioned and do not issue open calls; they are out of scope. Expanded Field records are only ingested where the call explicitly references architecture, landscape, or the built environment.</p>
+
+    <h2 class="methods-h2">Project trajectory</h2>
+    <p class="methods-body"><strong>Phase 0 — Proof of concept (current).</strong> Self-hosted HTML dashboard loading from a verified static data file. 39 source-verified records from 5 Tier A sources. Ingestion script written and tested. Field map operational. Research profile via browser local storage. All features single-user, single-machine.</p>
+    <p class="methods-body"><strong>Phase 1 — Collaborative infrastructure.</strong> Migration to Google Apps Script + Sheets as the backend. The data file becomes a Google Sheet editable by collaborators directly; the dashboard is served as an Apps Script web app at a stable URL accessible without local file serving. The Python ingestion script continues to run locally but writes to the Sheet via the Sheets API rather than a local JSON file. User profiles migrate from localStorage to Apps Script PropertiesService, keyed by Google account. The Field Map is hosted on GitHub Pages (static, no sandbox constraints) and linked from the dashboard. This architecture preserves portability: the data is in a portable format (CSV/JSON export from Sheets), and the ingestion pipeline remains a standalone Python script independent of Google's infrastructure.</p>
+    <p class="methods-body"><strong>Phase 2 — Multi-user lab deployment.</strong> Per-user annotation tables, authenticated profiles, shared priority and notes visible to the research group, LAN or institutional access. Possible migration to PostgreSQL if the dataset outgrows Sheets' practical limits.</p>
+  </div>
+
+  <!-- FULL RECORD BROWSER -->
+  <div class="methods-section" id="section-browser">
+    <span class="methods-kicker">Full record browser</span>
+    <h2 class="methods-h2" style="margin-top:0">Filter and sort by all fields</h2>
+    <p class="methods-body" style="margin-bottom:16px">All records including closed. Filters and sort are independent of the main dashboard.</p>
+    <input type="text" class="full-search" id="m-search" placeholder="Search title, source, subfield, topic&#8230;">
+    <div class="full-filter-grid">
+      <div class="ff-group">
+        <span class="ff-label">Discipline</span>
+        <select class="ff-select" id="m-disc">
+          <option value="">All</option>
+          <option>Architecture</option><option>Landscape Architecture</option><option>Expanded Field</option>
+        </select>
+      </div>
+      <div class="ff-group">
+        <span class="ff-label">Subfield</span>
+        <select class="ff-select" id="m-sf"><option value="">All</option></select>
+      </div>
+      <div class="ff-group">
+        <span class="ff-label">Type</span>
+        <select class="ff-select" id="m-type">
+          <option value="">All</option>
+          <option>Journal</option><option>Conference</option><option>Book</option>
+          <option>Fellowship</option><option>Competition</option><option>Open Call</option>
+        </select>
+      </div>
+      <div class="ff-group">
+        <span class="ff-label">Travel Required</span>
+        <select class="ff-select" id="m-travel">
+          <option value="">Any</option>
+          <option value="In Person">In Person</option>
+          <option value="Hybrid">Hybrid</option>
+          <option value="Online Only">Online Only</option>
+          <option value="N/A">N/A</option>
+        </select>
+      </div>
+      <div class="ff-group">
+        <span class="ff-label">Verified Prestige</span>
+        <select class="ff-select" id="m-prestige">
+          <option value="">All</option>
+          <option value="Field-Anchoring">Field-Anchoring</option>
+          <option value="A*">A*</option><option value="A">A</option>
+          <option value="B">B</option><option value="C">C</option>
+          <option value="null">Unverified</option>
+        </select>
+      </div>
+      <div class="ff-group">
+        <span class="ff-label">Priority</span>
+        <select class="ff-select" id="m-priority">
+          <option value="">All</option>
+          <option>Core</option><option>Watch</option><option>Peripheral</option>
+        </select>
+      </div>
+      <div class="ff-group">
+        <span class="ff-label">Geo Region</span>
+        <select class="ff-select" id="m-geo">
+          <option value="">All</option>
+          <option value="International">International</option>
+          <option value="United States">United States</option>
+          <option value="Europe">Europe</option>
+          <option value="Canada">Canada</option>
+        </select>
+      </div>
+      <div class="ff-group">
+        <span class="ff-label">Closing Within</span>
+        <select class="ff-select" id="m-closing">
+          <option value="">Any time</option>
+          <option value="30">30 days</option>
+          <option value="60">60 days</option>
+          <option value="90">90 days</option>
+          <option value="180">180 days</option>
+        </select>
+      </div>
+    </div>
+    <div class="methods-results-bar" id="m-results-bar">&#8212; records</div>
+    <table class="full-table">
+      <thead>
+        <tr>
+          <th onclick="mSortBy('title')">Title &#8597;</th>
+          <th onclick="mSortBy('type')">Type &#8597;</th>
+          <th onclick="mSortBy('deadline')">Deadline &#8597;</th>
+          <th onclick="mSortBy('disc')">Discipline &#8597;</th>
+          <th onclick="mSortBy('prestige')">Prestige &#8597;</th>
+          <th onclick="mSortBy('influence')">Influence &#8597;</th>
+          <th onclick="mSortBy('travel')">Travel &#8597;</th>
+          <th onclick="mSortBy('priority')">Priority &#8597;</th>
+          <th onclick="mSortBy('geo')">Geo &#8597;</th>
+        </tr>
+      </thead>
+      <tbody id="m-table-body"></tbody>
+    </table>
+  </div>
+
+</div>
+</div><!-- /page-methods -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE 3: TOPIC INDEX                                      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-terms">
+<div class="terms-wrap">
+
+  <div style="margin-bottom:24px">
+    <span class="methods-kicker">Topic Index</span>
+    <h1 class="methods-h1">Browse &amp; search extracted terms</h1>
+    <p class="methods-body" style="margin-top:8px">All topic terms extracted from the current dataset by the ingestion layer. Terms are sized by record frequency. Click any term to see matching records; click again to deselect. Use the search field to filter the cloud.</p>
+  </div>
+
+  <div class="terms-search-wrap">
+    <span class="terms-search-icon">&#x2315;</span>
+    <input type="text" class="terms-search" id="terms-search" placeholder="Filter terms&#8230;" oninput="filterTermsCloud(this.value)">
+    <button class="terms-clear" id="terms-clear" onclick="clearTermsSearch()">&times;</button>
+  </div>
+
+  <div id="terms-stats" class="terms-stats"></div>
+  <div id="terms-cloud" class="terms-cloud"></div>
+
+  <div id="terms-results-head" class="terms-results-head" style="display:none"></div>
+  <div id="terms-records" class="terms-records-list"></div>
+  <div id="terms-no-selection" class="terms-no-selection">Select a term above to see matching records.</div>
+
+</div>
+</div><!-- /page-terms -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE 4: SUBMIT                                           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-submit">
+<div class="submit-wrap">
+
+  <span class="methods-kicker">Submit a record</span>
+  <h1 class="methods-h1">Propose a new call or opportunity</h1>
+  <p class="methods-body" style="margin-top:8px"><em>This form is not currently active, but describes functionality to be developed in phase 1 of the project.</em>Use this form to submit calls for papers, fellowships, competitions, or other opportunities not yet in the dataset — particularly Tier D sources communicated through editorial networks, mailing lists, or colleague forwarding. Submissions are reviewed before inclusion.</p>
+
+  <div class="submit-tier-note">
+    <p><strong>Forwarding by email.</strong> To submit directly from a mailing list or forwarded message, send the original call to <a href="/cdn-cgi/l/email-protection#e08f90858e898e8793cd9395828d8994a0908c818385888f8c848592ce858495" style="color:var(--accent)"><span class="__cf_email__" data-cfemail="26495643484f4841550b5553444b4f5266564a4745434e494a42435408434253">[email&#160;protected]</span></a>. Include the source URL if available. This address can be added to any distribution list to route calls automatically into the review queue. <em>(Address is a placeholder — to be configured in Phase 1.)</em></p>
+  </div>
+
+  <form class="submit-form" onsubmit="submitRecord(event)">
+    <div class="sf-row">
+      <div class="sf-group">
+        <label class="sf-label">Title <span class="req">*</span></label>
+        <input class="sf-input" id="sub-title" type="text" placeholder="Full title of call or opportunity" required>
+      </div>
+      <div class="sf-group">
+        <label class="sf-label">Venue / Journal / Conference</label>
+        <input class="sf-input" id="sub-venue" type="text" placeholder="e.g. JSAH, SAH Annual Conference">
+      </div>
+    </div>
+    <div class="sf-group">
+      <label class="sf-label">Source URL <span class="req">*</span></label>
+      <input class="sf-input" id="sub-url" type="url" placeholder="https://" required>
+    </div>
+    <div class="sf-row">
+      <div class="sf-group">
+        <label class="sf-label">Deadline</label>
+        <input class="sf-input" id="sub-deadline" type="date">
+      </div>
+      <div class="sf-group">
+        <label class="sf-label">Abstract Deadline (if earlier)</label>
+        <input class="sf-input" id="sub-abs" type="date">
+      </div>
+    </div>
+    <div class="sf-row">
+      <div class="sf-group">
+        <label class="sf-label">Type</label>
+        <select class="sf-select" id="sub-type">
+          <option value="">Select&#8230;</option>
+          <option>Journal</option><option>Conference</option><option>Book</option>
+          <option>Fellowship</option><option>Competition</option><option>Open Call</option><option>Grant</option>
+        </select>
+      </div>
+      <div class="sf-group">
+        <label class="sf-label">Primary Discipline</label>
+        <select class="sf-select" id="sub-disc">
+          <option value="">Select&#8230;</option>
+          <option>Architecture</option>
+          <option>Landscape Architecture</option>
+          <option>Expanded Field</option>
+          <option>Multiple</option>
+        </select>
+      </div>
+    </div>
+    <div class="sf-group">
+      <label class="sf-label">Description / Scope</label>
+      <textarea class="sf-textarea" id="sub-desc" placeholder="Brief description of the call&#8217;s scope, themes, or requirements&#8230;"></textarea>
+    </div>
+    <div class="sf-row">
+      <div class="sf-group">
+        <label class="sf-label">Your Name</label>
+        <input class="sf-input" id="sub-name" type="text" placeholder="Optional">
+      </div>
+      <div class="sf-group">
+        <label class="sf-label">Your Email</label>
+        <input class="sf-input" id="sub-email" type="email" placeholder="Optional — for follow-up">
+      </div>
+    </div>
+    <div>
+      <button type="submit" class="submit-btn">Prepare submission email &#8599;</button>
+      <p class="submit-note">Clicking this button will open your email client with the submission pre-formatted. Review and send. In Phase 1, submissions will post directly to the database review queue.</p>
+    </div>
+  </form>
+
+</div>
+</div><!-- /page-submit -->
+
+
+<footer class="site-footer">
+  <span>OPENINGS v8 — PROOF OF CONCEPT · SOURCE-VERIFIED DATA</span>
+  <span><span id="footer-fetched">—</span></span>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOut(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('modal-overlay').classList.remove('open')">×</button>
+    <div class="modal-eyebrow" id="m-source"></div>
+    <div class="modal-title" id="m-title"></div>
+    <div class="modal-tags" id="m-tags"></div>
+    <div class="modal-desc" id="m-desc"></div>
+    <div class="modal-grid" id="m-grid"></div>
+    <a class="modal-link" id="m-link" href="#" target="_blank">View original call ↗</a>
+  </div>
+</div>
+
+<script src="openings_data.js"></script>
+<script>
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+
+const SUBFIELD_PARENT = {
+  "Architectural History":"arch","Design Research":"arch","Pedagogy & Curriculum":"arch",
+  "Building Science":"arch","Materials & Assemblies":"arch","Sustainability & Resilience":"arch",
+  "Adaptive Reuse & Preservation":"arch","Practice & Professional Culture":"arch",
+  "Representation & Media":"arch","Housing & Domesticity":"arch",
+  "Landscape History, Theory & Criticism":"land","Ecological Design & Restoration":"land",
+  "Urban Design & Master Planning":"land","Garden Design & Horticulture":"land","Climate Adaptation":"land",
+  "Art Theory, Visual Culture & Cultural Production":"exp","Fabrication, Design-Build & Making":"exp",
+  "Digital Fabrication & Prototyping":"exp","Materials Science & Building Technology":"exp",
+  "Construction Management & Process":"exp","Planning, Policy & Urban Studies":"exp",
+  "Theory & Criticism":"shared",
+};
+
+const SUBFIELD_ORDER = [
+  "Architectural History","Theory & Criticism","Design Research","Pedagogy & Curriculum",
+  "Building Science","Materials & Assemblies","Sustainability & Resilience",
+  "Adaptive Reuse & Preservation","Practice & Professional Culture",
+  "Representation & Media","Housing & Domesticity",
+  "Landscape History, Theory & Criticism","Ecological Design & Restoration",
+  "Urban Design & Master Planning","Garden Design & Horticulture","Climate Adaptation",
+  "Art Theory, Visual Culture & Cultural Production","Fabrication, Design-Build & Making",
+  "Digital Fabrication & Prototyping","Materials Science & Building Technology",
+  "Construction Management & Process","Planning, Policy & Urban Studies",
+];
+
+// DATA loaded from openings_data.js
+// ── UTILS ──
+function daysUntil(ds){if(!ds)return null;return Math.ceil((new Date(ds)-TODAY)/86400000);}
+function fmtDate(ds){if(!ds)return '—';return new Date(ds).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function sfClass(sf){const p=SUBFIELD_PARENT[sf];return p?`sf-tag-${p}`:'sf-tag-arch';}
+function discClass(d){return d==='Architecture'?'chip-arch':d==='Landscape Architecture'?'chip-land':'chip-exp';}
+function discLetter(d){return d==='Architecture'?'A':d==='Landscape Architecture'?'L':'E';}
+function discBadgeClass(d){return d==='Architecture'?'db-A':d==='Landscape Architecture'?'db-L':'db-E';}
+function travelClass(t){return t==='In Person'?'tr-in':t==='Online Only'?'tr-online':t==='Hybrid'?'tr-hybrid':'tr-na';}
+function typeClass(t){return 'type-'+t.replace(' ','');}
+
+function priorityTag(p){
+  if(!p)return '<span class="p-null">—</span>';
+  return `<span class="priority-tag p-${p.toLowerCase()}">${p} <span class="pencil-icon">✎</span></span>`;
+}
+function daysTag(days){
+  if(days===null)return '';
+  if(days<0)return `<span class="days-tag" style="color:var(--paper-rule)">Closed</span>`;
+  if(days<=14)return `<span class="days-tag days-urgent">⚑ ${days}d</span>`;
+  if(days<=30)return `<span class="days-tag days-soon">${days}d</span>`;
+  return `<span class="days-tag days-ok">${days}d</span>`;
+}
+
+// Prestige scale — shows full range, marks current level
+const PRESTIGE_LEVELS = [
+  {key:'null', label:'—', dotClass:'', dotStyle:'background:transparent;border:1.5px dashed var(--paper-rule)'},
+  {key:'C',    label:'C', dotClass:'filled-c',     dotStyle:''},
+  {key:'B',    label:'B', dotClass:'filled-b',     dotStyle:''},
+  {key:'A',    label:'A', dotClass:'filled-a',     dotStyle:''},
+  {key:'A*',   label:'A*',dotClass:'filled-astar', dotStyle:''},
+  {key:'Field-Anchoring', label:'FA', dotClass:'filled-fa', dotStyle:''},
+];
+function prestigeScale(p){
+  const activeKey = p===null?'null':p;
+  const nodes = PRESTIGE_LEVELS.map(lv => {
+    const isActive = lv.key===activeKey;
+    const dotStyle = lv.dotStyle ? `style="${lv.dotStyle}"` : '';
+    return `<div class="ps-node">
+      <div class="ps-dot ${isActive?lv.dotClass:''}" ${!isActive&&lv.dotStyle?'style="background:transparent;border:1.5px solid var(--paper-rule)"':isActive?dotStyle:''}></div>
+      <span class="ps-lbl${isActive?' active':''}">${lv.label}</span>
+    </div>`;
+  });
+  // interleave connectors
+  let html='<div class="prestige-scale">';
+  nodes.forEach((n,i)=>{
+    html+=n;
+    if(i<nodes.length-1) html+='<div class="ps-connector"></div>';
+  });
+  html+='</div>';
+  return html;
+}
+
+function influenceBar(n){
+  if(!n)return `<div class="influence-label">Influence —</div><div class="influence-track"></div>`;
+  const pct=(n/5)*100;
+  return `<div class="influence-label">Influence est. ${n}/5</div>
+    <div class="influence-track"><div class="influence-fill" style="width:${pct}%"></div></div>`;
+}
+
+// Discipline column cell
+function discCell(disciplines){
+  if(disciplines.length===1){
+    return `<td class="disc-col"><div class="disc-badge ${discBadgeClass(disciplines[0])}">${discLetter(disciplines[0])}</div></td>`;
+  }
+  const minis = disciplines.map(d=>
+    `<div class="disc-mini ${discBadgeClass(d)}">${discLetter(d)}</div>`
+  ).join('');
+  return `<td class="disc-col"><div class="disc-stack">${minis}</div></td>`;
+}
+
+// ── STATE ──
+let currentView='table', sortField='deadline', sortDir=1;
+let profileTiers={};
+let activeDisc=null, activeSubfield=null;
+
+function getFiltered(){
+  const search=document.getElementById('search').value.toLowerCase();
+  const type=document.getElementById('f-type').value;
+  const travel=document.getElementById('f-travel').value;
+  const prio=document.getElementById('f-priority').value;
+  const closing=parseInt(document.getElementById('f-closing').value)||null;
+  return DATA.filter(r=>{
+    if(search){const h=[r.title,r.source,...r.subfield,...r.topics,r.description].join(' ').toLowerCase();if(!h.includes(search))return false;}
+    if(activeDisc&&!r.discipline.includes(activeDisc))return false;
+    if(type&&r.type!==type)return false;
+    if(travel&&r.travel!==travel)return false;
+    if(prio&&getRecordPriority(r)!==prio)return false;
+    if(activeSubfield&&!r.subfield.includes(activeSubfield))return false;
+    if(closing){const d=daysUntil(r.deadline_abstract||r.deadline);if(d===null||d<0||d>closing)return false;}
+    return true;
+  }).sort((a,b)=>{
+    if(sortField==='deadline'){const da=new Date(a.deadline_abstract||a.deadline||'2099-01-01'),db=new Date(b.deadline_abstract||b.deadline||'2099-01-01');return(da-db)*sortDir;}
+    if(sortField==='title')return a.title.localeCompare(b.title)*sortDir;
+    if(sortField==='prestige'){const pm={'Field-Anchoring':6,'A*':5,'A':4,'B':3,'C':2};return((pm[b.prestige]||0)-(pm[a.prestige]||0))*sortDir;}
+    if(sortField==='priority'){
+      // Core (checked) first, then Watch, Peripheral, null
+      var po={'Core':3,'Watch':2,'Peripheral':1};
+      return((po[getRecordPriority(b)]||0)-(po[getRecordPriority(a)]||0))*sortDir;
+    }
+    if(sortField==='profile')return((profileTiers[b.id]||0)-(profileTiers[a.id]||0))*sortDir;
+    return 0;
+  });
+}
+
+// ── DISC FILTER ──
+function setDisc(el,disc){
+  document.querySelectorAll('.disc-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  activeDisc=disc||null;
+  render();
+}
+
+// ── SUBFIELD STRIP ──
+function buildSubfieldStrip(){
+  const strip=document.getElementById('subfield-strip');
+  let html=`<span class="strip-label">Subfield</span>`;
+  html+=`<span class="sf-chip sf-all active" data-sf="" onclick="setSubfield(this,'')">All</span>`;
+  const sections=[
+    {key:'arch',sfs:SUBFIELD_ORDER.filter(sf=>SUBFIELD_PARENT[sf]==='arch'||SUBFIELD_PARENT[sf]==='shared')},
+    {key:'land',sfs:SUBFIELD_ORDER.filter(sf=>SUBFIELD_PARENT[sf]==='land')},
+    {key:'exp', sfs:SUBFIELD_ORDER.filter(sf=>SUBFIELD_PARENT[sf]==='exp')},
+  ];
+  sections.forEach((sec,i)=>{
+    if(i>0)html+=`<div class="strip-divider"></div>`;
+    sec.sfs.forEach(sf=>{
+      const p=SUBFIELD_PARENT[sf];
+      html+=`<span class="sf-chip sf-${p}" data-sf="${sf}" onclick="setSubfield(this,'${sf.replace(/'/g,"\\'")}')">${sf}</span>`;
+    });
+  });
+  strip.innerHTML=html;
+}
+function setSubfield(el,sf){
+  document.querySelectorAll('.sf-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  activeSubfield=sf||null;
+  render();
+}
+function filterSubfieldFromTag(sf){
+  activeSubfield=sf;
+  document.querySelectorAll('.sf-chip').forEach(c=>c.classList.toggle('active',c.dataset.sf===sf));
+  const chip=document.querySelector(`.sf-chip[data-sf="${sf}"]`);
+  if(chip)chip.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  render();
+}
+
+// ── TABLE RENDER ──
+function renderTable(records){
+  const body=document.getElementById('table-body');
+  body.innerHTML='';
+  const empty=document.getElementById('empty-table');
+  if(!records.length){empty.classList.add('show');return;}
+  empty.classList.remove('show');
+  // Separate open and closed
+  const open=records.filter(r=>{const d=daysUntil(r.deadline_abstract||r.deadline);return d===null||d>=0;});
+  const closed=records.filter(r=>{const d=daysUntil(r.deadline_abstract||r.deadline);return d!==null&&d<0;});
+  // Sort open ascending by deadline; closed descending (most recently closed first)
+  open.sort((a,b)=>{
+    if(sortField==='deadline'||sortField==='deadline'){
+      const da=new Date(a.deadline_abstract||a.deadline||'2099-01-01');
+      const db=new Date(b.deadline_abstract||b.deadline||'2099-01-01');
+      return da-db;
+    }
+    return 0;
+  });
+  closed.sort((a,b)=>{
+    const da=new Date(a.deadline_abstract||a.deadline||'1900-01-01');
+    const db=new Date(b.deadline_abstract||b.deadline||'1900-01-01');
+    return db-da; // most recently closed first
+  });
+  const allRows=[...open,...closed];
+  let closedHeaderInserted=false;
+  allRows.forEach(r=>{
+    const pDl=r.deadline_abstract||r.deadline;
+    const days=daysUntil(pDl);
+    const isClosed=days!==null&&days<0;
+    // Insert closed divider before first closed record
+    if(isClosed&&!closedHeaderInserted){
+      closedHeaderInserted=true;
+      const divRow=document.createElement('tr');
+      divRow.id='closed-divider-row';
+      divRow.innerHTML=`<td colspan="10" class="closed-divider">
+        <button class="closed-toggle" onclick="toggleClosed(event)">
+          Show ${closed.length} closed record${closed.length!==1?'s':''} &#9660;
+        </button></td>`;
+      body.appendChild(divRow);
+    }
+    const urgent=!isClosed&&days!==null&&days<=14&&days>=0;
+    const tr=document.createElement('tr');
+    if(urgent)tr.classList.add('urgent');
+    if(isClosed){tr.classList.add('closed-row');tr.style.display='none';}
+    tr.onclick=()=>openModal(r);
+    const sfTags=r.subfield.map(sf=>`<span class="tag-chip ${sfClass(sf)}" onclick="event.stopPropagation();filterSubfieldFromTag('${sf.replace(/'/g,"\\'")}')">${sf}</span>`).join('');
+    tr.innerHTML=`
+      ${discCell(r.discipline)}
+      <td><div class="td-title"><a href="${r.source_url}" target="_blank" onclick="event.stopPropagation()">${r.title}</a></div><div class="td-source">${r.source}</div></td>
+      <td class="td-deadline"><span class="dl-main">${fmtDate(r.deadline)}</span>${r.deadline_abstract?`<span class="dl-abs">Abs: ${fmtDate(r.deadline_abstract)}</span>`:''}${daysTag(days)}</td>
+      <td><span class="type-badge ${typeClass(r.type)}">${r.type}</span></td>
+      <td>${sfTags}</td>
+      <td><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-light);margin-bottom:2px">${r.geo}</div><span class="travel-badge ${travelClass(r.travel)}">${r.travel}</span></td>
+      <td><div style="min-width:110px">${prestigeScale(r.prestige)}<div class="influence-wrap" style="margin-top:5px">${influenceBar(r.influence)}</div></div></td>
+      <td class="prio-col"><input type="checkbox" class="prio-check" ${priorityChecked(r)?'checked':''} onclick="togglePriority(${r.id},event)" title="${getRecordPriority(r)||'Unflagged'}"></td>
+      <td class="ff-col">${fieldFitArc(profileTiers[r.id]||0)}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+// ── CARD RENDER ──
+function renderCards(records){
+  const grid=document.getElementById('cards-grid');
+  grid.innerHTML='';
+  const empty=document.getElementById('empty-cards');
+  if(!records.length){empty.classList.add('show');return;}
+  empty.classList.remove('show');
+  records.forEach(r=>{
+    const pDl=r.deadline_abstract||r.deadline;
+    const days=daysUntil(pDl);
+    const urgent=days!==null&&days<=14&&days>=0;
+    const card=document.createElement('div');
+    card.className='cfp-card'+(urgent?' urgent':'');
+    card.onclick=()=>openModal(r);
+    const sfTags=r.subfield.map(sf=>`<span class="tag-chip ${sfClass(sf)}" onclick="event.stopPropagation();filterSubfieldFromTag('${sf.replace(/'/g,"\\'")}')">${sf}</span>`).join('');
+    const discBadges=r.discipline.map(d=>`<div class="disc-badge ${discBadgeClass(d)}" style="width:20px;height:20px;font-size:9px;border-radius:3px">${discLetter(d)}</div>`).join('');
+    card.innerHTML=`
+      <div class="card-top">
+        <div class="card-disc-stack">${discBadges}</div>
+        <span class="type-badge ${typeClass(r.type)}">${r.type}</span>
+      </div>
+      <div class="card-title">${r.title}</div>
+      <div class="card-source">${r.source}</div>
+      <div class="card-desc">${r.description}</div>
+      <div class="card-tags">${sfTags}</div>
+      <div class="card-footer">
+        <div><span class="card-dl-label">${r.deadline_abstract?'Abstract due':'Deadline'}</span><span class="card-dl-date">${fmtDate(pDl)}</span>${daysTag(days)}</div>
+        <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          ${profileTiers[r.id]>0?`<span style="font-size:11px;color:var(--ink-faint)">Field Fit: ${fieldFitArc(profileTiers[r.id]||0)}</span>`:''}
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--ink-faint)" onclick="event.stopPropagation()"><input type="checkbox" class="prio-check" ${priorityChecked(r)?'checked':''} onclick="togglePriority(${r.id},event)"> Flag</label>
+          ${prestigeScale(r.prestige)}
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ── RENDER ──
+function render(){
+  profileTiers=computeProfileTiers();
+  const records=getFiltered();
+  document.getElementById('results-count').textContent=`${records.length} / ${DATA.length}`;
+  document.getElementById('total-count').textContent=DATA.length;
+  const u30=DATA.filter(r=>{const d=daysUntil(r.deadline_abstract||r.deadline);return d!==null&&d>=0&&d<=30;}).length;
+  document.getElementById('urgent-count').textContent=u30;
+  if(currentView==='table')renderTable(records);
+  else renderCards(records);
+}
+function sortBy(f){if(sortField===f)sortDir*=-1;else{sortField=f;sortDir=1;}render();}
+function setView(v){
+  currentView=v;
+  document.getElementById('table-view').style.display=v==='table'?'block':'none';
+  document.getElementById('card-view').style.display=v==='card'?'block':'none';
+  document.getElementById('btn-table').classList.toggle('active',v==='table');
+  document.getElementById('btn-card').classList.toggle('active',v==='card');
+  render();
+}
+
+// ── MODAL ──
+function openModal(r){
+  document.getElementById('m-source').textContent=r.source;
+  document.getElementById('m-title').textContent=r.title;
+  const discBadges=r.discipline.map(d=>`<span class="tag-chip ${discClass(d)}">${d}</span>`).join('');
+  const sfBadges=r.subfield.map(sf=>`<span class="tag-chip ${sfClass(sf)}">${sf}</span>`).join('');
+  document.getElementById('m-tags').innerHTML=discBadges+sfBadges+`<span class="type-badge ${typeClass(r.type)}" style="margin-left:4px">${r.type}</span>`;
+  document.getElementById('m-desc').textContent=r.description;
+  document.getElementById('m-grid').innerHTML=`
+    <div class="modal-field"><label>Submission Deadline</label><div class="val">${fmtDate(r.deadline)} ${daysTag(daysUntil(r.deadline))}</div></div>
+    <div class="modal-field"><label>Abstract Deadline</label><div class="val">${r.deadline_abstract?fmtDate(r.deadline_abstract)+' '+daysTag(daysUntil(r.deadline_abstract)):'—'}</div></div>
+    <div class="modal-field"><label>Event / Publication</label><div class="val">${fmtDate(r.event_date)}</div></div>
+    <div class="modal-field"><label>Location &amp; Travel</label><div class="val">${r.geo}<br><span class="travel-badge ${travelClass(r.travel)}">${r.travel}</span></div></div>
+    <div class="modal-field"><label>Verified Prestige</label><div class="val" style="padding-top:4px">${prestigeScale(r.prestige)}</div></div>
+    <div class="modal-field"><label>Influence (estimated)</label><div class="val" style="padding-top:6px">${influenceBar(r.influence)}</div></div>
+    <div class="modal-field"><label>Priority <span class="pencil-icon">✎ user-editable</span></label><div class="val">${priorityTag(getRecordPriority(r))}</div></div>
+    <div class="modal-field"><label>Topics</label><div class="val">${r.topics.map(t=>`<span class="tag-chip" style="background:var(--paper-warm);color:var(--ink-light)">${t}</span>`).join('')}</div></div>`;
+  document.getElementById('m-link').href=r.source_url;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModalOut(e){if(e.target===document.getElementById('modal-overlay'))document.getElementById('modal-overlay').classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('modal-overlay').classList.remove('open');});
+
+// ── PAGE SWITCHING ──
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.hn-btn[onclick]').forEach(b=>b.classList.remove('active'));
+  const activeBtn=document.querySelector(`.hn-btn[onclick*="'${p}'"]`);
+  if(activeBtn)activeBtn.classList.add('active');
+  window.scrollTo(0,0);
+  if(p==='methods')renderMethodsTable();
+  if(p==='terms')initTermsBrowser();
+  if(p==='submit'){/* placeholder */}
+}
+
+// ── METHODS PAGE FILTERS ──
+let mSortField='deadline', mSortDir=1;
+
+function buildMethodsSfDropdown(){
+  const sel=document.getElementById('m-sf');
+  sel.innerHTML='<option value="">All</option>';
+  SUBFIELD_ORDER.forEach(sf=>{
+    const opt=document.createElement('option');
+    opt.value=sf; opt.textContent=sf;
+    sel.appendChild(opt);
+  });
+}
+
+function getMethodsFiltered(){
+  const search=document.getElementById('m-search').value.toLowerCase();
+  const disc=document.getElementById('m-disc').value;
+  const sf=document.getElementById('m-sf').value;
+  const type=document.getElementById('m-type').value;
+  const travel=document.getElementById('m-travel').value;
+  const prestige=document.getElementById('m-prestige').value;
+  const prio=document.getElementById('m-priority').value;
+  const geo=document.getElementById('m-geo').value;
+  const closing=parseInt(document.getElementById('m-closing').value)||null;
+
+  const pm={'Field-Anchoring':6,'A*':5,'A':4,'B':3,'C':2};
+
+  return DATA.filter(r=>{
+    if(search){const h=[r.title,r.source,...r.subfield,...r.topics].join(' ').toLowerCase();if(!h.includes(search))return false;}
+    if(disc&&!r.discipline.includes(disc))return false;
+    if(sf&&!r.subfield.includes(sf))return false;
+    if(type&&r.type!==type)return false;
+    if(travel&&r.travel!==travel)return false;
+    if(prestige){if(prestige==='null'&&r.prestige!==null)return false;if(prestige!=='null'&&r.prestige!==prestige)return false;}
+    if(prio&&r.priority!==prio)return false;
+    if(geo){
+      if(geo==='International'&&r.geo!=='International')return false;
+      if(geo==='United States'&&!r.geo.match(/,\s*(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)/))return false;
+      if(geo==='Europe'&&!r.geo.match(/UK|Germany|Netherlands|Switzerland|France|Italy|Spain|Sweden|Denmark|Belgium|Austria/))return false;
+      if(geo==='Canada'&&!r.geo.match(/Canada/))return false;
+    }
+    if(closing){const d=daysUntil(r.deadline_abstract||r.deadline);if(d===null||d<0||d>closing)return false;}
+    return true;
+  }).sort((a,b)=>{
+    if(mSortField==='deadline'){const da=new Date(a.deadline_abstract||a.deadline||'2099-01-01'),db=new Date(b.deadline_abstract||b.deadline||'2099-01-01');return(da-db)*mSortDir;}
+    if(mSortField==='title')return a.title.localeCompare(b.title)*mSortDir;
+    if(mSortField==='type')return a.type.localeCompare(b.type)*mSortDir;
+    if(mSortField==='disc')return a.discipline[0].localeCompare(b.discipline[0])*mSortDir;
+    if(mSortField==='prestige')return((pm[b.prestige]||0)-(pm[a.prestige]||0))*mSortDir;
+    if(mSortField==='influence')return((b.influence||0)-(a.influence||0))*mSortDir;
+    if(mSortField==='travel')return a.travel.localeCompare(b.travel)*mSortDir;
+    if(mSortField==='priority'){const po={Core:3,Watch:2,Peripheral:1};return((po[getRecordPriority(b)]||0)-(po[getRecordPriority(a)]||0))*mSortDir;}
+    if(mSortField==='geo')return a.geo.localeCompare(b.geo)*mSortDir;
+    return 0;
+  });
+}
+function mSortBy(f){if(mSortField===f)mSortDir*=-1;else{mSortField=f;mSortDir=1;}renderMethodsTable();}
+
+function renderMethodsTable(){
+  const records=getMethodsFiltered();
+  document.getElementById('m-results-bar').textContent=`${records.length} of ${DATA.length} records`;
+  const body=document.getElementById('m-table-body');
+  body.innerHTML='';
+  records.forEach(r=>{
+    const pDl=r.deadline_abstract||r.deadline;
+    const days=daysUntil(pDl);
+    const tr=document.createElement('tr');
+    tr.onclick=()=>openModal(r);
+    tr.innerHTML=`
+      <td><div class="ft-title">${r.title}</div><div class="ft-src">${r.source}</div></td>
+      <td><span class="type-badge ${typeClass(r.type)}">${r.type}</span></td>
+      <td style="white-space:nowrap;font-size:11px">${fmtDate(pDl)} ${daysTag(days)}</td>
+      <td>${r.discipline.map(d=>`<div class="disc-badge ${discBadgeClass(d)}" style="width:20px;height:20px;font-size:9px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;margin-right:2px">${discLetter(d)}</div>`).join('')}</td>
+      <td>${prestigeScale(r.prestige)}</td>
+      <td><div class="influence-wrap">${influenceBar(r.influence)}</div></td>
+      <td><span class="travel-badge ${travelClass(r.travel)}">${r.travel}</span></td>
+      <td>${priorityTag(r.priority)}</td>
+      <td style="font-size:10px;white-space:nowrap">${r.geo}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+
+
+
+
+// ── CLOSED RECORDS TOGGLE ──
+var _closedVisible=false;
+function toggleClosed(e){
+  e.stopPropagation();
+  _closedVisible=!_closedVisible;
+  const rows=document.querySelectorAll('#table-body tr.closed-row');
+  rows.forEach(function(r){r.style.display=_closedVisible?'':'none';});
+  const btn=document.querySelector('.closed-toggle');
+  if(btn){
+    const n=rows.length;
+    btn.innerHTML=_closedVisible
+      ?'Hide closed records &#9650;'
+      :'Show '+n+' closed record'+(n!==1?'s':'')+' &#9660;';
+  }
+}
+
+// ── PRIORITY CHECKBOX (localStorage-backed) ──
+var userPriority={};
+try{userPriority=JSON.parse(localStorage.getItem('openings_priority')||'{}');}catch(e){}
+
+function getRecordPriority(r){
+  if(String(r.id) in userPriority)return userPriority[String(r.id)];
+  return r.priority||null;
+}
+
+function savePriority(){
+  try{localStorage.setItem('openings_priority',JSON.stringify(userPriority));}catch(e){}
+}
+
+function togglePriority(id,event){
+  event.stopPropagation();
+  var key=String(id);
+  var r=DATA.find(function(x){return x.id===id;});
+  var current=userPriority[key]!==undefined?userPriority[key]:(r?r.priority:null);
+  userPriority[key]=(current==='Core')?null:'Core';
+  savePriority();
+  render();
+}
+
+function priorityChecked(r){return getRecordPriority(r)==='Core';}
+
+// ── RESEARCH PROFILE MATCH ──
+function computeProfileTiers(){
+  var profile=[];
+  try{profile=JSON.parse(localStorage.getItem('openings_profile')||'[]');}catch(e){}
+  if(!profile.length)return {};
+  var profileSet=new Set(profile);
+  // Raw match counts
+  var counts={};
+  DATA.forEach(function(r){
+    var tags=new Set((r.subfield||[]).concat(r.topics||[]));
+    var n=0;
+    profileSet.forEach(function(t){if(tags.has(t))n++;});
+    counts[r.id]=n;
+  });
+  // Adaptive quartile tiers from non-zero values
+  var nonZero=Object.values(counts).filter(function(v){return v>0;}).sort(function(a,b){return a-b;});
+  if(!nonZero.length)return counts;
+  var nz=nonZero.length;
+  var q1=nonZero[Math.floor((nz-1)*0.20)];
+  var q2=nonZero[Math.floor((nz-1)*0.40)];
+  var q3=nonZero[Math.floor((nz-1)*0.60)];
+  var q4=nonZero[Math.floor((nz-1)*0.80)];
+  var tiers={};
+  Object.keys(counts).forEach(function(id){
+    var v=counts[id];
+    if(v===0){tiers[id]=0;return;}
+    if(v<=q1)tiers[id]=1;
+    else if(v<=q2)tiers[id]=2;
+    else if(v<=q3)tiers[id]=3;
+    else if(v<=q4)tiers[id]=4;
+    else tiers[id]=5;
+  });
+  return tiers;
+}
+
+// Field Fit arc indicator — inline SVG, 6 states (0=empty … 5=full)
+// Subdued warm progression: 5 fill colors, light grey-beige → dark muted brown
+var FF_COLORS=['#c0b8b0','#a08878','#806050','#604038','#402820'];
+var MAX_TIER=5;
+
+function fieldFitArc(tier){
+  var CX=9,CY=9,R=7.5,S=18;
+  var stroke='var(--paper-rule)';
+  var base='<svg width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'" style="display:inline-block;vertical-align:middle">';
+  var circle='<circle cx="'+CX+'" cy="'+CY+'" r="'+R+'" fill="none" stroke="'+stroke+'" stroke-width="1.3"/>';
+  if(!tier){ return base+circle+'</svg>'; }
+  if(tier>=MAX_TIER){
+    return base+'<circle cx="'+CX+'" cy="'+CY+'" r="'+R+'" fill="'+FF_COLORS[MAX_TIER-1]+'"/>'+circle+'</svg>';
+  }
+  // 5 sectors: 72° each (360/5)
+  var angle=tier*72;
+  var rad=angle*Math.PI/180;
+  var ex=(CX+R*Math.sin(rad)).toFixed(3);
+  var ey=(CY-R*Math.cos(rad)).toFixed(3);
+  var large=angle>=180?1:0;
+  var d='M '+CX+' '+CY+' L '+CX+' '+(CY-R)+' A '+R+' '+R+' 0 '+large+' 1 '+ex+' '+ey+' Z';
+  var fill=FF_COLORS[tier-1];
+  var path='<path d="'+d+'" fill="'+fill+'"/>';
+  return base+path+circle+'</svg>';
+}
+
+
+
+// ── SUBMIT RECORD ──
+function submitRecord(e){
+  e.preventDefault();
+  var title=document.getElementById('sub-title').value;
+  var venue=document.getElementById('sub-venue').value;
+  var url=document.getElementById('sub-url').value;
+  var deadline=document.getElementById('sub-deadline').value;
+  var abs=document.getElementById('sub-abs').value;
+  var type=document.getElementById('sub-type').value;
+  var disc=document.getElementById('sub-disc').value;
+  var desc=document.getElementById('sub-desc').value;
+  var name=document.getElementById('sub-name').value;
+  var email=document.getElementById('sub-email').value;
+
+  var body=[
+    'OPENINGS — RECORD SUBMISSION',
+    '==============================',
+    'Title: '+title,
+    'Venue: '+(venue||'—'),
+    'URL: '+url,
+    'Deadline: '+(deadline||'—'),
+    'Abstract deadline: '+(abs||'—'),
+    'Type: '+(type||'—'),
+    'Discipline: '+(disc||'—'),
+    '',
+    'Description:',
+    desc||'—',
+    '',
+    'Submitted by: '+(name||'—')+' '+(email?'<'+email+'>':''),
+  ].join('\n');
+
+  var mailto='mailto:openings-submit@placeholder.edu'
+    +'?subject='+encodeURIComponent('[Openings] Submission: '+title)
+    +'&body='+encodeURIComponent(body);
+  window.location.href=mailto;
+}
+
+// ── TOPIC INDEX / TERMS BROWSER ──
+var _termsBrowserBuilt=false;
+var _activeTermChip=null;
+
+function initTermsBrowser(){
+  if(_termsBrowserBuilt)return;
+  buildTermsCloud();
+  _termsBrowserBuilt=true;
+}
+
+function buildTermsCloud(){
+  // Count all topics across DATA
+  var counts={};
+  var recordsByTerm={};
+  DATA.forEach(function(r){
+    (r.topics||[]).forEach(function(t){
+      counts[t]=(counts[t]||0)+1;
+      if(!recordsByTerm[t])recordsByTerm[t]=[];
+      recordsByTerm[t].push(r);
+    });
+  });
+  window._termCounts=counts;
+  window._recordsByTerm=recordsByTerm;
+
+  var terms=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];});
+  var maxC=Math.max.apply(null,Object.values(counts));
+  var minC=Math.min.apply(null,Object.values(counts));
+
+  // Discipline affiliation for color (matches fieldmap logic)
+  var ARCH_TOPICS=['architectural education','architectural history','archival research',
+    'building technology','built environment','curriculum','doctoral research',
+    'emerging scholar','epistemology','global architecture','historiography',
+    'landscape history','legal history','material culture','pedagogy',
+    'preservation','student design','urban history'];
+  var EXP_TOPICS=['construction history','mass timber','material innovation'];
+
+  function termColor(t){
+    if(ARCH_TOPICS.indexOf(t)>-1)return {bg:'var(--arch-pale)',fg:'var(--arch)'};
+    if(EXP_TOPICS.indexOf(t)>-1)return {bg:'var(--exp-pale)',fg:'var(--exp)'};
+    // check if term appears in landscape records
+    var recs=recordsByTerm[t]||[];
+    var landCount=recs.filter(function(r){return r.discipline&&r.discipline.indexOf('Landscape Architecture')>-1;}).length;
+    if(landCount>recs.length*0.5)return {bg:'var(--land-pale)',fg:'var(--land)'};
+    return {bg:'var(--paper-warm)',fg:'var(--ink-light)'};
+  }
+
+  var statsEl=document.getElementById('terms-stats');
+  statsEl.innerHTML='<span>'+terms.length+'</span> unique terms across <span>'+DATA.length+'</span> records';
+
+  var cloud=document.getElementById('terms-cloud');
+  cloud.innerHTML='';
+  if(!terms.length){cloud.innerHTML='<span class="terms-cloud-empty">No terms in dataset.</span>';return;}
+
+  terms.forEach(function(t){
+    var c=counts[t];
+    var pct=(maxC===minC)?1:(c-minC)/(maxC-minC);
+    var fs=Math.round(9+pct*7); // 9px–16px
+    var op=(0.65+pct*0.35).toFixed(2);
+    var col=termColor(t);
+    var chip=document.createElement('span');
+    chip.className='term-chip';
+    chip.dataset.term=t;
+    chip.style.fontSize=fs+'px';
+    chip.style.opacity=op;
+    chip.style.background=col.bg;
+    chip.style.color=col.fg;
+    chip.style.borderColor=col.bg;
+    chip.title=c+' record'+(c!==1?'s':'');
+    chip.textContent=t+' ('+c+')';
+    chip.addEventListener('click',function(){selectTermChip(t,chip);});
+    cloud.appendChild(chip);
+  });
+}
+
+function selectTermChip(term,chipEl){
+  var cloud=document.getElementById('terms-cloud');
+  // Deselect previous
+  if(_activeTermChip){_activeTermChip.classList.remove('active');}
+  if(_activeTermChip&&_activeTermChip===chipEl){
+    // Clicking active chip deselects
+    _activeTermChip=null;
+    document.getElementById('terms-results-head').style.display='none';
+    document.getElementById('terms-records').innerHTML='';
+    document.getElementById('terms-no-selection').style.display='block';
+    return;
+  }
+  chipEl.classList.add('active');
+  _activeTermChip=chipEl;
+  // Show matching records
+  var recs=(window._recordsByTerm||{})[term]||[];
+  var head=document.getElementById('terms-results-head');
+  head.style.display='block';
+  head.innerHTML='<span>'+recs.length+'</span> record'+(recs.length!==1?'s':'')+' tagged <strong>'+term+'</strong>';
+  var list=document.getElementById('terms-records');
+  document.getElementById('terms-no-selection').style.display='none';
+  list.innerHTML='';
+  recs.sort(function(a,b){
+    var da=new Date(a.deadline_abstract||a.deadline||'2099-01-01');
+    var db=new Date(b.deadline_abstract||b.deadline||'2099-01-01');
+    return da-db;
+  });
+  recs.forEach(function(r){
+    var div=document.createElement('div');
+    div.className='term-record';
+    var pDl=r.deadline_abstract||r.deadline;
+    div.innerHTML='<div class="tr-title">'+r.title+'</div>'
+      +'<div class="tr-meta">'
+      +'<span>'+r.source+'</span>'
+      +(pDl?'<span>Deadline: '+fmtDate(pDl)+'</span>':'')
+      +'<span>'+r.discipline.join(', ')+'</span>'
+      +(r.type?'<span>'+r.type+'</span>':'')
+      +'</div>';
+    div.addEventListener('click',function(){openModal(r);});
+    list.appendChild(div);
+  });
+}
+
+function filterTermsCloud(val){
+  var cloud=document.getElementById('terms-cloud');
+  var chips=cloud.querySelectorAll('.term-chip');
+  var q=val.toLowerCase().trim();
+  var visible=0;
+  chips.forEach(function(chip){
+    var match=!q||chip.dataset.term.toLowerCase().indexOf(q)>-1;
+    chip.style.display=match?'':'none';
+    if(match)visible++;
+  });
+  document.getElementById('terms-clear').style.display=val?'block':'none';
+  // Update stats
+  var total=Object.keys(window._termCounts||{}).length;
+  var statsEl=document.getElementById('terms-stats');
+  if(q)statsEl.innerHTML='Showing <span>'+visible+'</span> of <span>'+total+'</span> terms';
+  else statsEl.innerHTML='<span>'+total+'</span> unique terms across <span>'+DATA.length+'</span> records';
+}
+
+function clearTermsSearch(){
+  document.getElementById('terms-search').value='';
+  filterTermsCloud('');
+}
+
+// ── LOW VISION ──
+var _lv = false;
+try { _lv = localStorage.getItem('openings_lv') === '1'; } catch(e) {}
+function applyLVState() {
+  var btn = document.getElementById('lv-btn');
+  if (_lv) {
+    document.body.classList.add('lv');
+    if (btn) { btn.classList.add('on'); btn.textContent = 'Standard'; }
+  } else {
+    document.body.classList.remove('lv');
+    if (btn) { btn.classList.remove('on'); btn.textContent = 'Low Vision'; }
+  }
+  try { localStorage.setItem('openings_lv', _lv ? '1' : '0'); } catch(e) {}
+}
+function toggleLV() { _lv = !_lv; applyLVState(); }
+applyLVState();
+// ── INIT ──
+// Populate footer from metadata if available
+if (typeof OPENINGS_META !== 'undefined') {
+  const el = document.getElementById('footer-fetched');
+  if (el) el.textContent = 'Updated ' + OPENINGS_META.fetched + ' · ' + OPENINGS_META.record_count + ' records · Sources: ' + OPENINGS_META.sources_checked.join(', ');
+}
+buildSubfieldStrip();
+buildMethodsSfDropdown();
+['search','f-type','f-travel','f-priority','f-closing'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',render);
+  document.getElementById(id).addEventListener('change',render);
+});
+['m-search','m-disc','m-sf','m-type','m-travel','m-prestige','m-priority','m-geo','m-closing'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',renderMethodsTable);
+  document.getElementById(id).addEventListener('change',renderMethodsTable);
+});
+render();
+</script>
+</body>
+</html>
